@@ -1,8 +1,8 @@
 package com.velora.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
-import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -25,16 +25,12 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        val btnCilt = findViewById<Button>(R.id.btnCiltAnalizi)
-        val btnIcerik = findViewById<Button>(R.id.btnIcerikAnalizi)
-        val txtSecim = findViewById<TextView>(R.id.txtSecim)
-
-        btnCilt.setOnClickListener {
-            txtSecim.text = "Cilt analizi seçildi."
+        findViewById<Button>(R.id.btnCiltAnalizi).setOnClickListener {
+            startActivity(Intent(this, CiltAnaliziActivity::class.java))
         }
 
-        btnIcerik.setOnClickListener {
-            txtSecim.text = "Ürün içerik analizi seçildi."
+        findViewById<Button>(R.id.btnIcerikAnalizi).setOnClickListener {
+            startActivity(Intent(this, IcerikAnaliziActivity::class.java))
         }
     }
 }
