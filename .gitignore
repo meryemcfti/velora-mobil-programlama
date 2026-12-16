@@ -33,3 +33,12 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Yerel gelistirme dosyalari
+.DS_Store
+.idea/
+.gradle/
+local.properties
+**/build/
+*.jks
+*.keystore
