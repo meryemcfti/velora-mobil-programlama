@@ -42,6 +42,13 @@
             android:layout_marginTop="20dp"
             android:text="Galeriden Fotoğraf Seç" />
 
+        <Button
+            android:id="@+id/btnCiltKamera"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Kamera ile Fotoğraf Çek" />
+
         <ImageView
             android:id="@+id/imgCilt"
             android:layout_width="match_parent"
