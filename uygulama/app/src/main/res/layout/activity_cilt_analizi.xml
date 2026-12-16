@@ -35,5 +35,21 @@
             android:gravity="top|start"
             android:minLines="6" />
 
+        <Button
+            android:id="@+id/btnGaleridenSec"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Galeriden Fotoğraf Seç" />
+
+        <ImageView
+            android:id="@+id/imgCilt"
+            android:layout_width="match_parent"
+            android:layout_height="250dp"
+            android:layout_marginTop="16dp"
+            android:contentDescription="Seçilen cilt görüntüsü"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
     </LinearLayout>
 </ScrollView>

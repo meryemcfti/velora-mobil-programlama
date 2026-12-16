@@ -35,5 +35,21 @@
             android:gravity="top|start"
             android:minLines="6" />
 
+        <Button
+            android:id="@+id/btnIcerikGaleridenSec"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Galeriden Ürün Fotoğrafı Seç" />
+
+        <ImageView
+            android:id="@+id/imgIcerik"
+            android:layout_width="match_parent"
+            android:layout_height="250dp"
+            android:layout_marginTop="16dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Seçilen ürün fotoğrafı"
+            android:visibility="gone" />
+
     </LinearLayout>
 </ScrollView>
