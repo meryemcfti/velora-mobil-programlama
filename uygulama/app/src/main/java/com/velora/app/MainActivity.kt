@@ -7,6 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import android.util.Log
+import android.widget.Toast
 
 class MainActivity : AppCompatActivity() {
 
@@ -14,6 +16,31 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+
+        Thread {
+            try {
+                val sonuc = VeloraApi.saglikKontrol()
+
+                runOnUiThread {
+                    Toast.makeText(
+                        this,
+                        "API durumu: ${sonuc.optString("durum")}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+
+            } catch (e: Exception) {
+                Log.e("Velora", "API baglanti hatasi", e)
+
+                runOnUiThread {
+                    Toast.makeText(
+                        this,
+                        "API bağlantısı kurulamadı.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }.start()
 
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(R.id.main)

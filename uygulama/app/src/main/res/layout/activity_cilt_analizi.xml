@@ -58,5 +58,30 @@
             android:scaleType="fitCenter"
             android:visibility="gone" />
 
+        <Button
+            android:id="@+id/btnCiltAnalizBaslat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Cilt Analizini Başlat"
+            android:enabled="false" />
+
+        <ProgressBar
+            android:id="@+id/progressCilt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtCiltSonuc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:textSize="16sp"
+            android:textIsSelectable="true"
+            android:visibility="gone" />
+
     </LinearLayout>
 </ScrollView>

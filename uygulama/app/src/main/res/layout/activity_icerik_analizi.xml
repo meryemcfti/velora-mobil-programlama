@@ -58,5 +58,82 @@
             android:contentDescription="Seçilen ürün fotoğrafı"
             android:visibility="gone" />
 
+        <Button
+            android:id="@+id/btnOcrBaslat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Fotoğraftaki İçerikleri Oku"
+            android:enabled="false" />
+
+        <ProgressBar
+            android:id="@+id/progressIcerik"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtOcrDurum"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- Kişiselleştirilmiş filtreler -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Kişiselleştirilmiş filtreler"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Kaçınmak istediğiniz içerikleri virgülle ayırarak yazabilirsiniz."
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/edtKisiselFiltreler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Örn: Parfum, Salicylic Acid"
+            android:inputType="textMultiLine"
+            android:gravity="top|start"
+            android:minLines="2" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Bu alan isteğe bağlıdır. Boş bırakırsanız genel içerik analizi yapılır."
+            android:textSize="13sp" />
+
+        <!-- Kullanıcı doğrulaması -->
+
+        <CheckBox
+            android:id="@+id/chkIcerikOnay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="İçerik listesini kontrol ettim ve doğruladım."
+            android:checked="false" />
+
+        <Button
+            android:id="@+id/btnIcerikAnalizBaslat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="İçerik Analizini Başlat"
+            android:enabled="false" />
+
     </LinearLayout>
+
 </ScrollView>

@@ -1,24 +1,39 @@
+
 package com.velora.app
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.ImageView
 import android.widget.Toast
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
+import org.json.JSONObject
 import java.io.File
+import java.util.Locale
 
 class IcerikAnaliziActivity : AppCompatActivity() {
 
     private var kameraUri: Uri? = null
     private var secilenUri: Uri? = null
+
+    private var ocrDevamEdiyor = false
+    private var analizDevamEdiyor = false
 
     private val galeriSecici = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -31,6 +46,7 @@ class IcerikAnaliziActivity : AppCompatActivity() {
     private val kameraCekici = registerForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { basarili ->
+
         val uri = kameraUri
 
         if (basarili && uri != null) {
@@ -45,17 +61,28 @@ class IcerikAnaliziActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
+
         setContentView(R.layout.activity_icerik_analizi)
 
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(R.id.main)
         ) { v, insets ->
+
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars()
             )
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+
+            v.setPadding(
+                bars.left,
+                bars.top,
+                bars.right,
+                bars.bottom
+            )
+
             insets
         }
 
@@ -65,22 +92,573 @@ class IcerikAnaliziActivity : AppCompatActivity() {
 
         savedInstanceState
             ?.getString("secilenUri")
-            ?.let { fotografGoster(Uri.parse(it)) }
+            ?.let {
+                fotografGoster(
+                    Uri.parse(it),
+                    yeniFotograf = false
+                )
+            }
 
         findViewById<Button>(R.id.btnIcerikGaleridenSec)
             .setOnClickListener {
-                galeriSecici.launch("image/*")
+                if (!islemDevamEdiyor()) {
+                    galeriSecici.launch("image/*")
+                }
             }
 
         findViewById<Button>(R.id.btnIcerikKamera)
             .setOnClickListener {
-                kameraAc()
+                if (!islemDevamEdiyor()) {
+                    kameraAc()
+                }
             }
+
+        findViewById<Button>(R.id.btnOcrBaslat)
+            .setOnClickListener {
+                ocrBaslat()
+            }
+
+        val chkOnay =
+            findViewById<CheckBox>(R.id.chkIcerikOnay)
+
+        val btnAnaliz =
+            findViewById<Button>(R.id.btnIcerikAnalizBaslat)
+
+        val edtIcerikler =
+            findViewById<EditText>(R.id.edtIcerikler)
+
+        chkOnay.setOnCheckedChangeListener { _, _ ->
+            onayDurumunuGuncelle()
+        }
+
+        edtIcerikler.doAfterTextChanged {
+            chkOnay.isChecked = false
+            onayDurumunuGuncelle()
+        }
+
+        btnAnaliz.setOnClickListener {
+            icerikAnaliziniBaslat()
+        }
+
+        onayDurumunuGuncelle()
+    }
+
+    private fun kisiselFiltreleriAl(): List<String> {
+
+        val filtreMetni =
+            findViewById<EditText>(R.id.edtKisiselFiltreler)
+                .text.toString()
+
+        return filtreMetni
+            .split(',', '\n', '\r')
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { it.lowercase(Locale.ROOT) }
+    }
+
+    private fun icerikAnaliziniBaslat() {
+
+        val chkOnay =
+            findViewById<CheckBox>(R.id.chkIcerikOnay)
+
+        val edtIcerikler =
+            findViewById<EditText>(R.id.edtIcerikler)
+
+        val metin = edtIcerikler.text.toString().trim()
+
+        if (
+            islemDevamEdiyor() ||
+            !chkOnay.isChecked ||
+            metin.isBlank()
+        ) return
+
+        if (metin.length > 15000) {
+
+            Toast.makeText(
+                this,
+                "İçerik listesi çok uzun.",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            return
+        }
+
+        val filtreler = kisiselFiltreleriAl()
+
+        if (filtreler.size > 100) {
+
+            Toast.makeText(
+                this,
+                "En fazla 100 kişisel filtre girebilirsiniz.",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            return
+        }
+
+        analizDevamEdiyor = true
+
+        islemArayuzunuGuncelle()
+
+        Thread {
+
+            try {
+
+                val sonuc = VeloraApi.icerikAnalizi(
+                    metin = metin,
+                    onaylandi = true,
+                    filtreler = filtreler
+                )
+
+                runOnUiThread {
+
+                    if (!isFinishing && !isDestroyed) {
+                        analizSonucunuGoster(
+                            sonuc,
+                            filtreler
+                        )
+                    }
+                }
+
+            } catch (e: Exception) {
+
+                Log.e("Velora", "Icerik analizi hatasi", e)
+
+                runOnUiThread {
+
+                    if (!isFinishing && !isDestroyed) {
+
+                        Toast.makeText(
+                            this,
+                            "Analiz başarısız: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+            } finally {
+
+                runOnUiThread {
+
+                    if (!isFinishing && !isDestroyed) {
+
+                        analizDevamEdiyor = false
+
+                        islemArayuzunuGuncelle()
+                    }
+                }
+            }
+
+        }.start()
+    }
+
+    private fun analizSonucunuGoster(
+        sonuc: JSONObject,
+        filtreler: List<String>
+    ) {
+
+        if (!sonuc.optBoolean("basarili", false)) {
+
+            AlertDialog.Builder(this)
+                .setTitle("Analiz tamamlanamadı")
+                .setMessage(
+                    sonuc.optString(
+                        "mesaj",
+                        "İçerik analizi gerçekleştirilemedi."
+                    )
+                )
+                .setPositiveButton("Tamam", null)
+                .show()
+
+            return
+        }
+
+        val toplam = sonuc.optInt("toplam_icerik", 0)
+
+        val taninan = sonuc.optInt("taninan", 0)
+
+        val taninmayan = sonuc.optInt("taninmayan", 0)
+
+        val eslesmeSayisi =
+            sonuc.optInt("kisisel_eslesme_sayisi", 0)
+
+        val sonuclar = sonuc.optJSONArray("sonuclar")
+
+        val uyari = sonuc.optString(
+            "uyari",
+            "İçeriğin tanınması ürünün güvenli olduğu anlamına gelmez."
+        )
+
+        val degerlendirme =
+            sonuc.optString("degerlendirme", "")
+
+        val scrollView = ScrollView(this)
+
+        val sonucAlani = LinearLayout(this).apply {
+
+            orientation = LinearLayout.VERTICAL
+
+            setPadding(
+                dp(20),
+                dp(12),
+                dp(20),
+                dp(20)
+            )
+        }
+
+        scrollView.addView(sonucAlani)
+
+        sonucAlani.addView(
+            sonucMetni("Analiz özeti", 20f, true)
+        )
+
+        sonucAlani.addView(
+            sonucMetni(
+                "Toplam içerik: $toplam\n" +
+                        "Tanınan içerik: $taninan\n" +
+                        "Tanınmayan içerik: $taninmayan",
+                16f
+            )
+        )
+
+        sonucAlani.addView(
+            sonucMetni(
+                "Kişiselleştirilmiş filtreler",
+                18f,
+                true
+            )
+        )
+
+        if (filtreler.isEmpty()) {
+
+            sonucAlani.addView(
+                sonucMetni(
+                    "Kişisel filtre girilmedi. Genel içerik analizi yapıldı.",
+                    14f
+                )
+            )
+
+        } else {
+
+            sonucAlani.addView(
+                sonucMetni(
+                    "Seçilen filtreler: ${filtreler.joinToString(", ")}",
+                    14f
+                )
+            )
+
+            sonucAlani.addView(
+                sonucMetni(
+                    "Kişisel eşleşme sayısı: $eslesmeSayisi",
+                    15f,
+                    true
+                )
+            )
+
+            if (eslesmeSayisi > 0) {
+
+                sonucAlani.addView(
+                    sonucMetni(
+                        "Kaçınmak istediğiniz içeriklerle eşleşme bulundu.",
+                        14f,
+                        true
+                    )
+                )
+
+            } else {
+
+                sonucAlani.addView(
+                    sonucMetni(
+                        "Seçtiğiniz filtrelerle eşleşme bulunamadı.",
+                        14f
+                    )
+                )
+            }
+        }
+
+        sonucAlani.addView(
+            sonucMetni("İçerik detayları", 20f, true)
+        )
+
+        if (sonuclar != null) {
+
+            for (i in 0 until sonuclar.length()) {
+
+                val icerik =
+                    sonuclar.optJSONObject(i) ?: continue
+
+                val ad = icerik.optString(
+                    "okunan_ad",
+                    "Bilinmeyen içerik"
+                )
+
+                val inci = icerik.optString(
+                    "inci",
+                    "Belirtilmemiş"
+                )
+
+                val durum = icerik.optString(
+                    "durum",
+                    "Belirtilmemiş"
+                )
+
+                val islev = icerik.optString(
+                    "islev",
+                    "Bilgi bulunamadı"
+                )
+
+                val kaynak =
+                    icerik.optString("kaynak", "")
+
+                val kisiselEslesme =
+                    icerik.optBoolean(
+                        "kisisel_eslesme",
+                        false
+                    )
+
+                val ayirici = View(this).apply {
+
+                    setBackgroundColor(
+                        android.graphics.Color.LTGRAY
+                    )
+
+                    layoutParams =
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            dp(1)
+                        )
+                }
+
+                sonucAlani.addView(ayirici)
+
+                sonucAlani.addView(
+                    sonucMetni(
+                        "${i + 1}. $ad",
+                        18f,
+                        true
+                    )
+                )
+
+                sonucAlani.addView(
+                    sonucMetni("INCI: $inci", 14f)
+                )
+
+                sonucAlani.addView(
+                    sonucMetni("Durum: $durum", 14f)
+                )
+
+                sonucAlani.addView(
+                    sonucMetni("İşlev: $islev", 14f)
+                )
+
+                if (kisiselEslesme) {
+
+                    sonucAlani.addView(
+                        sonucMetni(
+                            "Dikkat: Kişisel filtrenizle eşleşiyor.",
+                            14f,
+                            true
+                        )
+                    )
+                }
+
+                if (kaynak.startsWith("https://")) {
+
+                    val kaynakButonu = Button(this).apply {
+
+                        text = "İçerik kaynağını görüntüle"
+
+                        setOnClickListener {
+                            kaynakAc(kaynak)
+                        }
+                    }
+
+                    sonucAlani.addView(kaynakButonu)
+                }
+            }
+
+        } else {
+
+            sonucAlani.addView(
+                sonucMetni(
+                    "İçerik detayları alınamadı.",
+                    14f
+                )
+            )
+        }
+
+        if (degerlendirme.isNotBlank()) {
+
+            sonucAlani.addView(
+                sonucMetni(
+                    "Değerlendirme",
+                    18f,
+                    true
+                )
+            )
+
+            sonucAlani.addView(
+                sonucMetni(degerlendirme, 14f)
+            )
+        }
+
+        sonucAlani.addView(
+            sonucMetni("Önemli bilgilendirme", 18f, true)
+        )
+
+        sonucAlani.addView(
+            sonucMetni(uyari, 14f)
+        )
+
+        sonucAlani.addView(
+            sonucMetni(
+                "Kişisel filtre eşleşmeleri tıbbi risk veya alerji tanısı değildir.",
+                14f
+            )
+        )
+
+        AlertDialog.Builder(this)
+            .setTitle("İçerik Analizi Sonuçları")
+            .setView(scrollView)
+            .setPositiveButton("Tamam", null)
+            .show()
+    }
+
+    private fun sonucMetni(
+        metin: String,
+        boyut: Float,
+        kalin: Boolean = false
+    ): TextView {
+
+        return TextView(this).apply {
+
+            text = metin
+
+            textSize = boyut
+
+            setPadding(
+                0,
+                dp(6),
+                0,
+                dp(6)
+            )
+
+            if (kalin) {
+
+                setTypeface(
+                    typeface,
+                    android.graphics.Typeface.BOLD
+                )
+            }
+        }
+    }
+
+    private fun dp(deger: Int): Int {
+
+        return (
+                deger * resources.displayMetrics.density + 0.5f
+                ).toInt()
+    }
+
+    private fun kaynakAc(kaynak: String) {
+
+        try {
+
+            val uri = Uri.parse(kaynak)
+
+            if (uri.scheme != "https" || uri.host.isNullOrBlank()) {
+                return
+            }
+
+            val intent = Intent(
+                Intent.ACTION_VIEW,
+                uri
+            )
+
+            startActivity(intent)
+
+        } catch (e: Exception) {
+
+            Log.e("Velora", "Kaynak acilamadi", e)
+
+            Toast.makeText(
+                this,
+                "Kaynak bağlantısı açılamadı.",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun islemDevamEdiyor(): Boolean {
+
+        return ocrDevamEdiyor || analizDevamEdiyor
+    }
+
+    private fun islemArayuzunuGuncelle() {
+
+        val islemVar = islemDevamEdiyor()
+
+        findViewById<Button>(R.id.btnOcrBaslat)
+            .isEnabled = secilenUri != null && !islemVar
+
+        findViewById<Button>(R.id.btnIcerikGaleridenSec)
+            .isEnabled = !islemVar
+
+        findViewById<Button>(R.id.btnIcerikKamera)
+            .isEnabled = !islemVar
+
+        findViewById<EditText>(R.id.edtIcerikler)
+            .isEnabled = !islemVar
+
+        findViewById<EditText>(R.id.edtKisiselFiltreler)
+            .isEnabled = !islemVar
+
+        findViewById<ProgressBar>(R.id.progressIcerik)
+            .visibility = if (islemVar) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
+
+        onayDurumunuGuncelle()
+    }
+
+    private fun onayDurumunuGuncelle() {
+
+        val chkOnay =
+            findViewById<CheckBox>(R.id.chkIcerikOnay)
+
+        val btnAnaliz =
+            findViewById<Button>(R.id.btnIcerikAnalizBaslat)
+
+        val edtIcerikler =
+            findViewById<EditText>(R.id.edtIcerikler)
+
+        val metinVar = edtIcerikler.text.isNotBlank()
+
+        chkOnay.isEnabled =
+            metinVar && !islemDevamEdiyor()
+
+        btnAnaliz.isEnabled =
+            chkOnay.isChecked &&
+                    metinVar &&
+                    !islemDevamEdiyor()
+    }
+
+    private fun onayiSifirla() {
+
+        findViewById<CheckBox>(R.id.chkIcerikOnay)
+            .isChecked = false
+
+        onayDurumunuGuncelle()
     }
 
     private fun kameraAc() {
+
         try {
+
             val klasor = File(cacheDir, "kamera")
+
             klasor.mkdirs()
 
             val dosya = File.createTempFile(
@@ -94,9 +672,11 @@ class IcerikAnaliziActivity : AppCompatActivity() {
             )
 
             kameraUri = uri
+
             kameraCekici.launch(uri)
 
         } catch (e: Exception) {
+
             Log.e("Velora", "Kamera acilamadi", e)
 
             Toast.makeText(
@@ -107,17 +687,156 @@ class IcerikAnaliziActivity : AppCompatActivity() {
         }
     }
 
-    private fun fotografGoster(uri: Uri) {
+    private fun fotografGoster(
+        uri: Uri,
+        yeniFotograf: Boolean = true
+    ) {
+
         secilenUri = uri
 
-        val imgIcerik = findViewById<ImageView>(R.id.imgIcerik)
+        val imgIcerik =
+            findViewById<ImageView>(R.id.imgIcerik)
+
         imgIcerik.setImageURI(uri)
+
         imgIcerik.visibility = View.VISIBLE
+
+        findViewById<Button>(R.id.btnOcrBaslat)
+            .isEnabled = !islemDevamEdiyor()
+
+        if (yeniFotograf) {
+
+            findViewById<EditText>(R.id.edtIcerikler)
+                .text.clear()
+
+            val txtDurum =
+                findViewById<TextView>(R.id.txtOcrDurum)
+
+            txtDurum.text = ""
+
+            txtDurum.visibility = View.GONE
+
+            onayiSifirla()
+        }
+    }
+
+    private fun ocrBaslat() {
+
+        val uri = secilenUri ?: return
+
+        if (islemDevamEdiyor()) return
+
+        val txtDurum =
+            findViewById<TextView>(R.id.txtOcrDurum)
+
+        val edtIcerikler =
+            findViewById<EditText>(R.id.edtIcerikler)
+
+        ocrDevamEdiyor = true
+
+        onayiSifirla()
+
+        edtIcerikler.text.clear()
+
+        islemArayuzunuGuncelle()
+
+        txtDurum.visibility = View.VISIBLE
+
+        txtDurum.text = "Ürün içerikleri okunuyor..."
+
+        Thread {
+
+            try {
+
+                val sonuc = VeloraApi.ocrAnalizi(
+                    applicationContext,
+                    uri
+                )
+
+                val metin =
+                    sonuc.optString("metin", "")
+
+                val skor =
+                    sonuc.optDouble("ocr_skoru", 0.0)
+
+                val uyari =
+                    sonuc.optString("guven_uyarisi", "")
+
+                val bolgeUyarisi =
+                    sonuc.optString("bolge_uyarisi", "")
+
+                runOnUiThread {
+
+                    if (!isFinishing && !isDestroyed) {
+
+                        if (metin.isNotBlank()) {
+
+                            edtIcerikler.setText(metin)
+
+                            txtDurum.text =
+                                "OCR güven skoru: $skor\n\n" +
+                                        "$uyari\n\n$bolgeUyarisi"
+
+                        } else {
+
+                            txtDurum.text =
+                                "İçerik okunamadı. Yeni bir fotoğraf deneyin."
+                        }
+                    }
+                }
+
+            } catch (e: Exception) {
+
+                Log.e("Velora", "OCR hatasi", e)
+
+                runOnUiThread {
+
+                    if (!isFinishing && !isDestroyed) {
+
+                        txtDurum.text =
+                            "OCR işlemi başarısız: ${e.message}"
+                    }
+                }
+
+            } finally {
+
+                runOnUiThread {
+
+                    if (!isFinishing && !isDestroyed) {
+
+                        ocrDevamEdiyor = false
+
+                        islemArayuzunuGuncelle()
+                    }
+                }
+            }
+
+        }.start()
+    }
+
+    override fun onRestoreInstanceState(
+        savedInstanceState: Bundle
+    ) {
+
+        super.onRestoreInstanceState(savedInstanceState)
+
+        onayiSifirla()
+
+        islemArayuzunuGuncelle()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putString("kameraUri", kameraUri?.toString())
-        outState.putString("secilenUri", secilenUri?.toString())
+
+        outState.putString(
+            "kameraUri",
+            kameraUri?.toString()
+        )
+
+        outState.putString(
+            "secilenUri",
+            secilenUri?.toString()
+        )
+
         super.onSaveInstanceState(outState)
     }
 }

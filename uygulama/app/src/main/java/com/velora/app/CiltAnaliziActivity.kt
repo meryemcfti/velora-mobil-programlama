@@ -7,6 +7,8 @@ import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.Toast
+import android.widget.ProgressBar
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -15,10 +17,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
 
+
 class CiltAnaliziActivity : AppCompatActivity() {
 
     private var kameraUri: Uri? = null
     private var secilenUri: Uri? = null
+
+    private var analizDevamEdiyor = false
 
     private val galeriSecici = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -76,6 +81,12 @@ class CiltAnaliziActivity : AppCompatActivity() {
             .setOnClickListener {
                 kameraAc()
             }
+
+        findViewById<Button>(R.id.btnCiltAnalizBaslat)
+            .setOnClickListener {
+                ciltAnaliziniBaslat()
+            }
+
     }
 
     private fun kameraAc() {
@@ -108,12 +119,97 @@ class CiltAnaliziActivity : AppCompatActivity() {
     }
 
     private fun fotografGoster(uri: Uri) {
+
         secilenUri = uri
 
         val imgCilt = findViewById<ImageView>(R.id.imgCilt)
+
         imgCilt.setImageURI(uri)
         imgCilt.visibility = View.VISIBLE
+
+        findViewById<Button>(R.id.btnCiltAnalizBaslat)
+            .isEnabled = !analizDevamEdiyor
     }
+
+
+    private fun ciltAnaliziniBaslat() {
+
+        val uri = secilenUri ?: return
+
+        if (analizDevamEdiyor) return
+
+        val btnAnaliz = findViewById<Button>(
+            R.id.btnCiltAnalizBaslat
+        )
+
+        val progress = findViewById<ProgressBar>(
+            R.id.progressCilt
+        )
+
+        val txtSonuc = findViewById<TextView>(
+            R.id.txtCiltSonuc
+        )
+
+        val btnGaleri = findViewById<Button>(
+            R.id.btnGaleridenSec
+        )
+
+        val btnKamera = findViewById<Button>(
+            R.id.btnCiltKamera
+        )
+
+        analizDevamEdiyor = true
+
+        btnAnaliz.isEnabled = false
+        btnGaleri.isEnabled = false
+        btnKamera.isEnabled = false
+
+        progress.visibility = View.VISIBLE
+        txtSonuc.visibility = View.GONE
+
+        Thread {
+            try {
+
+                val sonuc = VeloraApi.ciltAnalizi(
+                    applicationContext,
+                    uri
+                )
+
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        txtSonuc.text = sonuc.toString(2)
+                        txtSonuc.visibility = View.VISIBLE
+                    }
+                }
+
+            } catch (e: Exception) {
+
+                Log.e("Velora", "Cilt analizi hatasi", e)
+
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        txtSonuc.text = "Analiz gerçekleştirilemedi."
+                        txtSonuc.visibility = View.VISIBLE
+                    }
+                }
+
+            } finally {
+
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        analizDevamEdiyor = false
+
+                        progress.visibility = View.GONE
+
+                        btnAnaliz.isEnabled = true
+                        btnGaleri.isEnabled = true
+                        btnKamera.isEnabled = true
+                    }
+                }
+            }
+        }.start()
+    }
+
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("kameraUri", kameraUri?.toString())
