@@ -22,18 +22,59 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Ürünün içerik listesini gir."
+            android:text="Ürün içeriklerini kontrol edin."
             android:textSize="18sp" />
 
         <EditText
             android:id="@+id/edtIcerikler"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:freezesText="true"
+            android:visibility="gone" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipIcerikler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/txtIcerikSayisi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Henüz içerik eklenmedi."
+            android:textSize="14sp" />
+
+        <AutoCompleteTextView
+            android:id="@+id/edtYeniIcerik"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="Örn: Aqua, Glycerin, Niacinamide..."
-            android:inputType="textMultiLine"
-            android:gravity="top|start"
-            android:minLines="6" />
+            android:hint="İçerik ara veya ekle"
+            android:inputType="text"
+            android:completionThreshold="1"
+            android:maxLength="255"
+            android:singleLine="true"
+            android:saveEnabled="false" />
+
+        <Button
+            android:id="@+id/btnIcerikEkle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="İçerik ekle" />
+
+        <Button
+            android:id="@+id/btnDuzenlemeIptal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Düzenlemeyi iptal et"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtInciDurum"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnIcerikGaleridenSec"

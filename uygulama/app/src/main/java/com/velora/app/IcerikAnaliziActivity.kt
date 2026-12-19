@@ -26,6 +26,14 @@ import androidx.core.widget.doAfterTextChanged
 import org.json.JSONObject
 import java.io.File
 import java.util.Locale
+import android.os.Handler
+import android.os.Looper
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import java.text.Normalizer
+import java.util.concurrent.Executors
 
 class IcerikAnaliziActivity : AppCompatActivity() {
 
@@ -34,6 +42,13 @@ class IcerikAnaliziActivity : AppCompatActivity() {
 
     private var ocrDevamEdiyor = false
     private var analizDevamEdiyor = false
+
+    private val inciHandler = Handler(Looper.getMainLooper())
+    private val inciExecutor = Executors.newSingleThreadExecutor()
+    private var aramaGorevi: Runnable? = null
+    private var aramaSurumu = 0
+    private var duzenlenenIcerik: String? = null
+    private var oneriSeciliyor = false
 
     private val galeriSecici = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -133,14 +148,349 @@ class IcerikAnaliziActivity : AppCompatActivity() {
 
         edtIcerikler.doAfterTextChanged {
             chkOnay.isChecked = false
+            etiketleriGoster()
             onayDurumunuGuncelle()
         }
+
+        akilliIcerikKur()
+        etiketleriGoster()
 
         btnAnaliz.setOnClickListener {
             icerikAnaliziniBaslat()
         }
 
         onayDurumunuGuncelle()
+    }
+
+
+    private fun icerikAnahtari(ad: String): String {
+        return Normalizer.normalize(ad, Normalizer.Form.NFKC)
+            .trim()
+            .replace(Regex("\\s+"), " ")
+            .trimEnd('.')
+            .trim()
+            .uppercase(Locale.ROOT)
+    }
+
+    private fun icerikleriAyir(metin: String): List<String> {
+        val temiz = metin.replace(
+            Regex(
+                "^\\s*(INGREDIENTS|ICINDEKILER|İÇİNDEKİLER|INCI)\\s*:\\s*",
+                RegexOption.IGNORE_CASE
+            ),
+            ""
+        ).replace(Regex("\\s+"), " ").trim()
+
+        val liste = mutableListOf<String>()
+        val parca = StringBuilder()
+        var derinlik = 0
+
+        for ((i, c) in temiz.withIndex()) {
+            if (c == '(') derinlik++
+            if (c == ')') derinlik--
+
+            val tire = c in "-–—" &&
+                i > 0 && i < temiz.lastIndex &&
+                temiz[i - 1].isWhitespace() &&
+                temiz[i + 1].isWhitespace()
+
+            if (derinlik == 0 && (c in ",;•·" || tire)) {
+                if (parca.isNotBlank()) {
+                    liste.add(parca.toString().trim())
+                }
+                parca.clear()
+            } else {
+                parca.append(c)
+            }
+        }
+
+        if (parca.isNotBlank()) {
+            liste.add(parca.toString().trim())
+        }
+
+        return liste.distinctBy { icerikAnahtari(it) }
+    }
+
+    private fun mevcutIcerikler(): List<String> {
+        return icerikleriAyir(
+            findViewById<EditText>(R.id.edtIcerikler)
+                .text.toString()
+        )
+    }
+
+    private fun etiketleriGoster() {
+        val grup = this@IcerikAnaliziActivity.findViewById<ChipGroup>(R.id.chipIcerikler)
+        val liste = mevcutIcerikler()
+
+        grup.removeAllViews()
+
+        for (ad in liste) {
+            val chip = Chip(this).apply {
+                text = ad
+                isCheckable = false
+                isClickable = true
+                isCloseIconVisible = true
+                isEnabled = !islemDevamEdiyor()
+
+                setOnClickListener {
+                    if (!islemDevamEdiyor()) {
+                        duzenlenenIcerik = ad
+
+                        val alan = this@IcerikAnaliziActivity.findViewById<AutoCompleteTextView>(
+                            R.id.edtYeniIcerik
+                        )
+
+                        alan.setText(ad, false)
+                        alan.requestFocus()
+                        alan.setSelection(ad.length)
+
+                        this@IcerikAnaliziActivity.findViewById<Button>(R.id.btnIcerikEkle)
+                            .text = "Değişikliği kaydet"
+
+                        this@IcerikAnaliziActivity.findViewById<Button>(R.id.btnDuzenlemeIptal)
+                            .visibility = View.VISIBLE
+                    }
+                }
+
+                setOnCloseIconClickListener {
+                    if (!islemDevamEdiyor()) {
+                        duzenlemeyiBitir()
+
+                        listeyiKaydet(
+                            mevcutIcerikler().filterNot {
+                                icerikAnahtari(it) == icerikAnahtari(ad)
+                            }
+                        )
+                    }
+                }
+            }
+
+            grup.addView(chip)
+        }
+
+        this@IcerikAnaliziActivity.findViewById<TextView>(R.id.txtIcerikSayisi).text =
+            if (liste.isEmpty()) {
+                "Henüz içerik eklenmedi."
+            } else {
+                "${liste.size} içerik • Düzenlemek için etikete dokunun."
+            }
+    }
+
+    private fun listeyiKaydet(liste: List<String>) {
+        val metin = liste.distinctBy {
+            icerikAnahtari(it)
+        }.joinToString(", ")
+
+        findViewById<EditText>(R.id.edtIcerikler)
+            .setText(metin)
+
+        onayiSifirla()
+    }
+
+    private fun duzenlemeyiBitir() {
+        aramaGorevi?.let { inciHandler.removeCallbacks(it) }
+        aramaGorevi = null
+        aramaSurumu++
+
+        duzenlenenIcerik = null
+
+        val alan = findViewById<AutoCompleteTextView>(
+            R.id.edtYeniIcerik
+        )
+
+        alan.setText("", false)
+        alan.dismissDropDown()
+
+        findViewById<Button>(R.id.btnIcerikEkle)
+            .text = "İçerik ekle"
+
+        findViewById<Button>(R.id.btnDuzenlemeIptal)
+            .visibility = View.GONE
+        findViewById<TextView>(R.id.txtInciDurum).text = ""
+
+    }
+
+    private fun icerikEkleVeyaDuzenle(ad: String) {
+        if (islemDevamEdiyor()) return
+
+        val temiz = ad.trim()
+
+        if (temiz.isBlank()) {
+            Toast.makeText(
+                this, "Bir içerik adı girin.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        var derinlik = 0
+        var parantezGecerli = true
+
+        for (c in temiz) {
+            if (c == '(') derinlik++
+            if (c == ')') derinlik--
+            if (derinlik < 0) parantezGecerli = false
+        }
+
+        if (!parantezGecerli || derinlik != 0 ||
+            icerikleriAyir(temiz).size != 1 ||
+            temiz.length > 255
+        ) {
+            Toast.makeText(
+                this,
+                "Tek bir geçerli içerik adı girin.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        val liste = mevcutIcerikler().toMutableList()
+        val eski = duzenlenenIcerik
+
+        val tekrar = liste.any {
+            icerikAnahtari(it) == icerikAnahtari(temiz) &&
+                it != eski
+        }
+
+        if (tekrar) {
+            Toast.makeText(
+                this, "Bu içerik zaten listede.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        val index = liste.indexOf(eski)
+
+        if (index >= 0) {
+            liste[index] = temiz
+        } else {
+            liste.add(temiz)
+        }
+
+        if (liste.joinToString(", ").length > 15000) {
+            Toast.makeText(
+                this, "İçerik listesi çok uzun.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        listeyiKaydet(liste)
+        duzenlemeyiBitir()
+    }
+
+    private fun akilliIcerikKur() {
+        val alan = findViewById<AutoCompleteTextView>(
+            R.id.edtYeniIcerik
+        )
+
+        val durum = findViewById<TextView>(R.id.txtInciDurum)
+
+        alan.threshold = 1
+
+        findViewById<Button>(R.id.btnIcerikEkle)
+            .setOnClickListener {
+                icerikEkleVeyaDuzenle(alan.text.toString())
+            }
+
+        findViewById<Button>(R.id.btnDuzenlemeIptal)
+            .setOnClickListener {
+                duzenlemeyiBitir()
+            }
+
+        alan.setOnItemClickListener { _, _, _, _ ->
+            val ad = alan.text.toString().trim()
+
+            oneriSeciliyor = true
+            try {
+                icerikEkleVeyaDuzenle(ad)
+            } finally {
+                oneriSeciliyor = false
+            }
+        }
+
+        alan.doAfterTextChanged {
+            if (alan.isPerformingCompletion || oneriSeciliyor) {
+                aramaGorevi?.let {
+                    inciHandler.removeCallbacks(it)
+                }
+                aramaSurumu++
+                return@doAfterTextChanged
+            }
+
+            aramaGorevi?.let {
+                inciHandler.removeCallbacks(it)
+            }
+
+            aramaSurumu++
+            val surum = aramaSurumu
+            val sorgu = alan.text.toString().trim()
+
+            alan.dismissDropDown()
+
+            if (sorgu.isBlank() || oneriSeciliyor ||
+                islemDevamEdiyor()
+            ) {
+                durum.text = ""
+                return@doAfterTextChanged
+            }
+
+            durum.text = "İçerik önerileri aranıyor..."
+
+            val gorev = Runnable {
+                inciExecutor.execute {
+                    try {
+                        val oneriler = VeloraApi.inciAra(sorgu)
+
+                        runOnUiThread {
+                            if (!isFinishing && !isDestroyed &&
+                                surum == aramaSurumu &&
+                                !islemDevamEdiyor()
+                            ) {
+                                val adapter = ArrayAdapter(
+                                    this,
+                                    android.R.layout.simple_dropdown_item_1line,
+                                    oneriler
+                                )
+
+                                alan.setAdapter(adapter)
+
+                                durum.text = if (oneriler.isEmpty()) {
+                                    "Öneri bulunamadı. Manuel ekleyebilirsiniz."
+                                } else {
+                                    "${oneriler.size} içerik önerisi bulundu."
+                                }
+
+                                if (oneriler.isNotEmpty() &&
+                                    alan.hasFocus()
+                                ) {
+                                    alan.showDropDown()
+                                }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        runOnUiThread {
+                            if (!isFinishing && !isDestroyed &&
+                                surum == aramaSurumu
+                            ) {
+                                durum.text =
+                                    "Öneriler alınamadı. Manuel ekleyebilirsiniz."
+                            }
+                        }
+                    }
+                }
+            }
+
+            aramaGorevi = gorev
+            inciHandler.postDelayed(gorev, 350)
+        }
+    }
+
+    override fun onDestroy() {
+        inciHandler.removeCallbacksAndMessages(null)
+        inciExecutor.shutdownNow()
+        super.onDestroy()
     }
 
     private fun kisiselFiltreleriAl(): List<String> {
@@ -626,6 +976,17 @@ class IcerikAnaliziActivity : AppCompatActivity() {
         findViewById<EditText>(R.id.edtKisiselFiltreler)
             .isEnabled = !islemVar
 
+        findViewById<AutoCompleteTextView>(R.id.edtYeniIcerik)
+            .isEnabled = !islemVar
+
+        findViewById<Button>(R.id.btnIcerikEkle)
+            .isEnabled = !islemVar
+
+        findViewById<Button>(R.id.btnDuzenlemeIptal)
+            .isEnabled = !islemVar
+
+        etiketleriGoster()
+
         findViewById<ProgressBar>(R.id.progressIcerik)
             .visibility = if (islemVar) {
             View.VISIBLE
@@ -718,6 +1079,7 @@ class IcerikAnaliziActivity : AppCompatActivity() {
             .isEnabled = !islemDevamEdiyor()
 
         if (yeniFotograf) {
+            duzenlemeyiBitir()
 
             findViewById<EditText>(R.id.edtIcerikler)
                 .text.clear()
@@ -747,6 +1109,7 @@ class IcerikAnaliziActivity : AppCompatActivity() {
 
         ocrDevamEdiyor = true
 
+        duzenlemeyiBitir()
         onayiSifirla()
 
         edtIcerikler.text.clear()
@@ -784,7 +1147,10 @@ class IcerikAnaliziActivity : AppCompatActivity() {
 
                         if (metin.isNotBlank()) {
 
-                            edtIcerikler.setText(metin)
+                            edtIcerikler.setText(
+                                icerikleriAyir(metin)
+                                    .joinToString(", ")
+                            )
 
                             txtDurum.text =
                                 "OCR güven skoru: $skor\n\n" +

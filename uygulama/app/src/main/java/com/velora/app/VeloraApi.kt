@@ -379,4 +379,17 @@ object VeloraApi {
             baglanti.disconnect()
         }
     }
+
+    fun inciAra(sorgu: String): List<String> {
+        val kodlu = Uri.encode(sorgu)
+        val sonuc = jsonIstegi(
+            "/inci/ara?q=$kodlu&limit=10", "GET"
+        )
+        val dizi = sonuc.getJSONArray("sonuclar")
+
+        return (0 until dizi.length()).map {
+            dizi.getJSONObject(it).getString("inci")
+        }
+    }
+
 }
