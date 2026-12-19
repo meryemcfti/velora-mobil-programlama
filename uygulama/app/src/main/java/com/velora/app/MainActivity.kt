@@ -28,6 +28,10 @@ class MainActivity : GuvenliActivity() {
         findViewById<TextView>(R.id.txtHosgeldin).text =
             "Hoş geldin, ${OturumYoneticisi.kullaniciAdi}!"
 
+        findViewById<Button>(R.id.btnBakimAsistani).setOnClickListener {
+            startActivity(Intent(this, BakimAsistaniActivity::class.java))
+        }
+
         findViewById<Button>(R.id.btnProfil).setOnClickListener {
             startActivity(Intent(this, ProfilActivity::class.java))
         }

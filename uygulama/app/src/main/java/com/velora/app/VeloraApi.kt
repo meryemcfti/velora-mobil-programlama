@@ -272,6 +272,10 @@ object VeloraApi {
     }
 
 
+    fun bakimOnerileriGetir(): JSONObject {
+        return jsonIstegi("/bakim/oneriler", "GET")
+    }
+
     fun ciltProfiliGetir(): JSONObject {
         return jsonIstegi("/profil/cilt", "GET")
     }

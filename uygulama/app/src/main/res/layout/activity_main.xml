@@ -47,6 +47,13 @@
             android:layout_marginTop="12dp"
             android:text="Ürün İçerik Analizi" />
 
+        <Button
+            android:id="@+id/btnBakimAsistani"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Kişisel Bakım Asistanım" />
+
         <TextView
             android:id="@+id/txtSecim"
             android:layout_width="match_parent"
