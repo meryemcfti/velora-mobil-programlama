@@ -35,7 +35,7 @@ import com.google.android.material.chip.ChipGroup
 import java.text.Normalizer
 import java.util.concurrent.Executors
 
-class IcerikAnaliziActivity : AppCompatActivity() {
+class IcerikAnaliziActivity : GuvenliActivity() {
 
     private var kameraUri: Uri? = null
     private var secilenUri: Uri? = null
@@ -580,7 +580,7 @@ class IcerikAnaliziActivity : AppCompatActivity() {
 
                         Toast.makeText(
                             this,
-                            "Analiz başarısız: ${e.message}",
+                            "Analiz başarısız: ${HataYoneticisi.mesaj(e)}",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -1173,7 +1173,7 @@ class IcerikAnaliziActivity : AppCompatActivity() {
                     if (!isFinishing && !isDestroyed) {
 
                         txtDurum.text =
-                            "OCR işlemi başarısız: ${e.message}"
+                            "OCR işlemi başarısız: ${HataYoneticisi.mesaj(e)}"
                     }
                 }
 

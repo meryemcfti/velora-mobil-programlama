@@ -7,7 +7,7 @@ import androidx.appcompat.app.AlertDialog
 import org.json.JSONArray
 import org.json.JSONObject
 
-class GecmisActivity : AppCompatActivity() {
+class GecmisActivity : GuvenliActivity() {
 
     private lateinit var liste: LinearLayout
     private lateinit var durum: TextView

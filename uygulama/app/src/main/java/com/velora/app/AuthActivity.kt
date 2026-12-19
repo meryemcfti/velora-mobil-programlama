@@ -86,7 +86,7 @@ abstract class AuthActivity : AppCompatActivity() {
                 } catch (e: Exception) {
                     runOnUiThread {
                         if (!isFinishing && !isDestroyed) {
-                            durum.text = e.message ?: "İşlem başarısız."
+                            durum.text = HataYoneticisi.mesaj(e)
                             onay.isEnabled = true
                             gecis.isEnabled = true
                             progress.visibility = View.GONE

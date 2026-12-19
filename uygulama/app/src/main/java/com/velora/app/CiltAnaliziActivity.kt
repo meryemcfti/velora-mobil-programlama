@@ -18,7 +18,7 @@ import androidx.core.view.WindowInsetsCompat
 import java.io.File
 
 
-class CiltAnaliziActivity : AppCompatActivity() {
+class CiltAnaliziActivity : GuvenliActivity() {
 
     private var kameraUri: Uri? = null
     private var secilenUri: Uri? = null

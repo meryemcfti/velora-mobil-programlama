@@ -6,7 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
 import org.json.JSONArray
 
-class FiltrelerActivity : AppCompatActivity() {
+class FiltrelerActivity : GuvenliActivity() {
 
     private lateinit var liste: LinearLayout
     private lateinit var durum: TextView
@@ -68,7 +68,7 @@ class FiltrelerActivity : AppCompatActivity() {
             try {
                 islem()
             } catch (e: Exception) {
-                hata = if (e.message?.contains("409") == true) {
+                hata = if (e is VeloraHata && e.kod == 409) {
                     "Bu içerik zaten kayıtlı."
                 } else {
                     "İşlem tamamlanamadı."

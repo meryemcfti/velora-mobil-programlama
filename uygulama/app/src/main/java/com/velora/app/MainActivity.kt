@@ -12,7 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import android.util.Log
 import android.widget.Toast
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : GuvenliActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,12 +87,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (!isFinishing && !OturumYoneticisi.oturumVarMi()) {
-            giriseDon()
-        }
-    }
+
 
     private fun giriseDon() {
         OturumYoneticisi.oturumKapat()

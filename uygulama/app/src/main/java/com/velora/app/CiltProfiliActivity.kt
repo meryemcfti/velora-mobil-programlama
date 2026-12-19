@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 
-class CiltProfiliActivity : AppCompatActivity() {
+class CiltProfiliActivity : GuvenliActivity() {
 
     private val ciltTipleri = listOf(
         "Bilinmiyor", "Normal", "Kuru", "Yağlı", "Karma"

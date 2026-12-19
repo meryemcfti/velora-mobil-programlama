@@ -10,6 +10,12 @@ import org.json.JSONArray
 
 object VeloraApi {
 
+    private val istekTokenleri =
+        java.util.Collections.synchronizedMap(
+            java.util.WeakHashMap<HttpURLConnection, String>()
+        )
+
+
     private const val BASE_URL = "http://127.0.0.1:8000"
 
     fun saglikKontrol(): JSONObject {
@@ -18,23 +24,21 @@ object VeloraApi {
         val baglanti = url.openConnection() as HttpURLConnection
 
         try {
+            baglanti.instanceFollowRedirects = false
             baglanti.requestMethod = "GET"
             baglanti.connectTimeout = 5000
             baglanti.readTimeout = 5000
 
             val durumKodu = baglanti.responseCode
 
-            if (durumKodu != HttpURLConnection.HTTP_OK) {
-                throw IllegalStateException(
-                    "HTTP hata kodu: $durumKodu"
-                )
-            }
+            httpKontrol(baglanti, durumKodu, false)
 
             val yanit = baglanti.inputStream.bufferedReader().use { it.readText() }
 
             return JSONObject(yanit)
 
         } finally {
+            istekTokenleri.remove(baglanti)
             baglanti.disconnect()
         }
     }
@@ -73,6 +77,7 @@ object VeloraApi {
         val baglanti = url.openConnection() as HttpURLConnection
 
         try {
+            baglanti.instanceFollowRedirects = false
             baglanti.requestMethod = "POST"
             yetkilendir(baglanti)
             baglanti.connectTimeout = 10000
@@ -92,15 +97,7 @@ object VeloraApi {
 
             val durumKodu = baglanti.responseCode
 
-            if (durumKodu !in 200..299) {
-                val hata = baglanti.errorStream
-                    ?.bufferedReader()
-                    ?.use { it.readText() }
-
-                throw IllegalStateException(
-                    "HTTP hata kodu: $durumKodu - $hata"
-                )
-            }
+            httpKontrol(baglanti, durumKodu)
 
             val yanit = baglanti.inputStream
                 .bufferedReader()
@@ -109,6 +106,7 @@ object VeloraApi {
             return JSONObject(yanit)
 
         } finally {
+            istekTokenleri.remove(baglanti)
             baglanti.disconnect()
         }
     }
@@ -122,6 +120,7 @@ object VeloraApi {
         val baglanti = url.openConnection() as HttpURLConnection
 
         try {
+            baglanti.instanceFollowRedirects = false
             baglanti.requestMethod = "POST"
             yetkilendir(baglanti)
             baglanti.connectTimeout = 10000
@@ -154,28 +153,47 @@ object VeloraApi {
 
             val durumKodu = baglanti.responseCode
 
-            if (durumKodu !in 200..299) {
-
-                val hata = baglanti.errorStream?.bufferedReader()?.use { it.readText() }
-
-                throw IllegalStateException(
-                    "HTTP hata kodu: $durumKodu - $hata"
-                )
-            }
+            httpKontrol(baglanti, durumKodu)
 
             val yanit = baglanti.inputStream.bufferedReader().use { it.readText() }
 
             return JSONObject(yanit)
 
         } finally {
+            istekTokenleri.remove(baglanti)
             baglanti.disconnect()
         }
     }
 
+
+    private fun httpKontrol(
+        baglanti: HttpURLConnection,
+        kod: Int,
+        yetkili: Boolean = true
+    ) {
+        if (kod in 200..299) return
+
+        if (kod == 401 && yetkili) {
+            OturumYoneticisi.gecersizOturumuKapat(
+                istekTokenleri[baglanti]
+            )
+        }
+
+        baglanti.errorStream?.let {
+            runCatching { it.close() }
+        }
+
+        throw VeloraHata(
+            kod,
+            HataYoneticisi.httpMesaji(kod, yetkili)
+        )
+    }
+
     private fun yetkilendir(baglanti: HttpURLConnection) {
         val token = OturumYoneticisi.tokenGetir()
-            ?: throw IllegalStateException("Lutfen giris yapiniz.")
+            ?: throw VeloraHata(401, HataYoneticisi.httpMesaji(401))
 
+        istekTokenleri[baglanti] = token
         baglanti.setRequestProperty(
             "Authorization", "Bearer $token"
         )
@@ -221,6 +239,7 @@ object VeloraApi {
             .openConnection() as HttpURLConnection
 
         try {
+            baglanti.instanceFollowRedirects = false
             baglanti.requestMethod = metod
             baglanti.connectTimeout = 10000
             baglanti.readTimeout = 30000
@@ -240,22 +259,14 @@ object VeloraApi {
 
             val kod = baglanti.responseCode
 
-            if (kod !in 200..299) {
-                if (kod == 401 && yetkili) {
-                    OturumYoneticisi.oturumKapat()
-                }
-
-                val hata = baglanti.errorStream
-                    ?.bufferedReader()?.use { it.readText() }
-
-                throw IllegalStateException("HTTP $kod - $hata")
-            }
+            httpKontrol(baglanti, kod, yetkili)
 
             return JSONObject(
                 baglanti.inputStream.bufferedReader().use { it.readText() }
             )
 
         } finally {
+            istekTokenleri.remove(baglanti)
             baglanti.disconnect()
         }
     }
@@ -286,6 +297,7 @@ object VeloraApi {
             .openConnection() as HttpURLConnection
 
         try {
+            baglanti.instanceFollowRedirects = false
             baglanti.requestMethod = "GET"
             baglanti.connectTimeout = 10000
             baglanti.readTimeout = 30000
@@ -293,13 +305,7 @@ object VeloraApi {
 
             val kod = baglanti.responseCode
 
-            if (kod == 401) {
-                OturumYoneticisi.oturumKapat()
-            }
-
-            if (kod !in 200..299) {
-                throw IllegalStateException("HTTP $kod")
-            }
+            httpKontrol(baglanti, kod)
 
             return JSONArray(
                 baglanti.inputStream.bufferedReader().use {
@@ -307,6 +313,7 @@ object VeloraApi {
                 }
             )
         } finally {
+            istekTokenleri.remove(baglanti)
             baglanti.disconnect()
         }
     }
@@ -325,6 +332,7 @@ object VeloraApi {
             .openConnection() as HttpURLConnection
 
         try {
+            baglanti.instanceFollowRedirects = false
             baglanti.requestMethod = "DELETE"
             baglanti.connectTimeout = 10000
             baglanti.readTimeout = 30000
@@ -332,14 +340,9 @@ object VeloraApi {
 
             val kod = baglanti.responseCode
 
-            if (kod == 401) {
-                OturumYoneticisi.oturumKapat()
-            }
-
-            if (kod !in 200..299) {
-                throw IllegalStateException("HTTP $kod")
-            }
+            httpKontrol(baglanti, kod)
         } finally {
+            istekTokenleri.remove(baglanti)
             baglanti.disconnect()
         }
     }
@@ -353,6 +356,7 @@ object VeloraApi {
             .openConnection() as HttpURLConnection
 
         try {
+            baglanti.instanceFollowRedirects = false
             baglanti.requestMethod = "GET"
             baglanti.connectTimeout = 10000
             baglanti.readTimeout = 30000
@@ -361,13 +365,7 @@ object VeloraApi {
 
             val kod = baglanti.responseCode
 
-            if (kod == 401) {
-                OturumYoneticisi.oturumKapat()
-            }
-
-            if (kod !in 200..299) {
-                throw IllegalStateException("HTTP $kod")
-            }
+            httpKontrol(baglanti, kod)
 
             return JSONArray(
                 baglanti.inputStream.bufferedReader().use {
@@ -376,6 +374,7 @@ object VeloraApi {
             )
 
         } finally {
+            istekTokenleri.remove(baglanti)
             baglanti.disconnect()
         }
     }
