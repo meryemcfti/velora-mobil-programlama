@@ -329,11 +329,24 @@ class IcerikAnaliziActivity : AppCompatActivity() {
             )
         )
 
-        if (filtreler.isEmpty()) {
+        val uygulananDizi =
+            sonuc.optJSONArray("uygulanan_filtreler")
+
+        val uygulananFiltreler = mutableListOf<String>()
+
+        if (uygulananDizi != null) {
+            for (i in 0 until uygulananDizi.length()) {
+                uygulananFiltreler.add(
+                    uygulananDizi.optString(i)
+                )
+            }
+        }
+
+        if (uygulananFiltreler.isEmpty()) {
 
             sonucAlani.addView(
                 sonucMetni(
-                    "Kişisel filtre girilmedi. Genel içerik analizi yapıldı.",
+                    "Uygulanan kişisel filtre bulunmuyor.",
                     14f
                 )
             )
@@ -342,7 +355,7 @@ class IcerikAnaliziActivity : AppCompatActivity() {
 
             sonucAlani.addView(
                 sonucMetni(
-                    "Seçilen filtreler: ${filtreler.joinToString(", ")}",
+                    "Uygulanan filtreler: ${uygulananFiltreler.joinToString(", ")}",
                     14f
                 )
             )

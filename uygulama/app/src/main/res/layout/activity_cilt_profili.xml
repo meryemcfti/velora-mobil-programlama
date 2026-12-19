@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cilt Profilim"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Cilt tipiniz"
+            android:textSize="18sp" />
+
+        <Spinner
+            android:id="@+id/spnCiltTipi"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Cilt hassasiyetiniz"
+            android:textSize="18sp" />
+
+        <Spinner
+            android:id="@+id/spnHassasiyet"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Cilt bakım hedefleriniz"
+            android:textSize="18sp" />
+
+        <LinearLayout
+            android:id="@+id/hedefAlani"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <EditText
+            android:id="@+id/edtCiltNotlari"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:hint="Kişisel notlarınız"
+            android:inputType="textMultiLine"
+            android:minLines="3"
+            android:maxLength="2000"
+            android:gravity="top" />
+
+        <Button
+            android:id="@+id/btnCiltProfilKaydet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Profilimi kaydet"
+            android:enabled="false" />
+
+        <TextView
+            android:id="@+id/txtCiltProfilDurum"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
+
+        <Button
+            android:id="@+id/btnCiltProfilGeri"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Geri dön" />
+
+    </LinearLayout>
+</ScrollView>

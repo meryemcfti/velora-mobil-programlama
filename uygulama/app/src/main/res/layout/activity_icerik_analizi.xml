@@ -96,7 +96,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Kaçınmak istediğiniz içerikleri virgülle ayırarak yazabilirsiniz."
+            android:text="Bu analize özel ek filtreleri virgülle ayırarak yazabilirsiniz."
             android:textSize="14sp" />
 
         <EditText
@@ -113,7 +113,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Bu alan isteğe bağlıdır. Boş bırakırsanız genel içerik analizi yapılır."
+            android:text="Hesabınıza kayıtlı filtreler otomatik uygulanır. Bu alan isteğe bağlıdır."
             android:textSize="13sp" />
 
         <!-- Kullanıcı doğrulaması -->

@@ -74,6 +74,7 @@ object VeloraApi {
 
         try {
             baglanti.requestMethod = "POST"
+            yetkilendir(baglanti)
             baglanti.connectTimeout = 10000
             baglanti.readTimeout = 120000
             baglanti.doOutput = true
@@ -122,6 +123,7 @@ object VeloraApi {
 
         try {
             baglanti.requestMethod = "POST"
+            yetkilendir(baglanti)
             baglanti.connectTimeout = 10000
             baglanti.readTimeout = 120000
             baglanti.doOutput = true
@@ -164,6 +166,214 @@ object VeloraApi {
             val yanit = baglanti.inputStream.bufferedReader().use { it.readText() }
 
             return JSONObject(yanit)
+
+        } finally {
+            baglanti.disconnect()
+        }
+    }
+
+    private fun yetkilendir(baglanti: HttpURLConnection) {
+        val token = OturumYoneticisi.tokenGetir()
+            ?: throw IllegalStateException("Lutfen giris yapiniz.")
+
+        baglanti.setRequestProperty(
+            "Authorization", "Bearer $token"
+        )
+    }
+
+    fun kayitOl(ad: String, email: String, sifre: String): JSONObject {
+        val veri = JSONObject().apply {
+            put("ad", ad)
+            put("email", email)
+            put("sifre", sifre)
+        }
+        return jsonIstegi("/auth/kayit", "POST", veri, false)
+    }
+
+    fun girisYap(email: String, sifre: String): JSONObject {
+        val veri = JSONObject().apply {
+            put("email", email)
+            put("sifre", sifre)
+        }
+
+        val sonuc = jsonIstegi("/auth/giris", "POST", veri, false)
+
+        OturumYoneticisi.oturumAc(
+            sonuc.getString("access_token"),
+            sonuc.getString("ad")
+        )
+
+        return sonuc
+    }
+
+    fun kullaniciBilgileri(): JSONObject {
+        return jsonIstegi("/auth/ben", "GET")
+    }
+
+    private fun jsonIstegi(
+        endpoint: String,
+        metod: String,
+        veri: JSONObject? = null,
+        yetkili: Boolean = true
+    ): JSONObject {
+
+        val baglanti = URL("$BASE_URL$endpoint")
+            .openConnection() as HttpURLConnection
+
+        try {
+            baglanti.requestMethod = metod
+            baglanti.connectTimeout = 10000
+            baglanti.readTimeout = 30000
+
+            if (yetkili) yetkilendir(baglanti)
+
+            if (veri != null) {
+                baglanti.doOutput = true
+                baglanti.setRequestProperty(
+                    "Content-Type", "application/json; charset=UTF-8"
+                )
+
+                baglanti.outputStream.use {
+                    it.write(veri.toString().toByteArray(Charsets.UTF_8))
+                }
+            }
+
+            val kod = baglanti.responseCode
+
+            if (kod !in 200..299) {
+                if (kod == 401 && yetkili) {
+                    OturumYoneticisi.oturumKapat()
+                }
+
+                val hata = baglanti.errorStream
+                    ?.bufferedReader()?.use { it.readText() }
+
+                throw IllegalStateException("HTTP $kod - $hata")
+            }
+
+            return JSONObject(
+                baglanti.inputStream.bufferedReader().use { it.readText() }
+            )
+
+        } finally {
+            baglanti.disconnect()
+        }
+    }
+
+
+    fun ciltProfiliGetir(): JSONObject {
+        return jsonIstegi("/profil/cilt", "GET")
+    }
+
+    fun ciltProfiliKaydet(
+        ciltTipi: String,
+        hassasiyet: String,
+        hedefler: List<String>,
+        notlar: String
+    ): JSONObject {
+        val veri = JSONObject().apply {
+            put("cilt_tipi", ciltTipi)
+            put("hassasiyet", hassasiyet)
+            put("cilt_hedefleri", JSONArray(hedefler))
+            put("notlar", notlar)
+        }
+
+        return jsonIstegi("/profil/cilt", "PUT", veri)
+    }
+
+    fun filtreleriGetir(): JSONArray {
+        val baglanti = URL("$BASE_URL/profil/filtreler")
+            .openConnection() as HttpURLConnection
+
+        try {
+            baglanti.requestMethod = "GET"
+            baglanti.connectTimeout = 10000
+            baglanti.readTimeout = 30000
+            yetkilendir(baglanti)
+
+            val kod = baglanti.responseCode
+
+            if (kod == 401) {
+                OturumYoneticisi.oturumKapat()
+            }
+
+            if (kod !in 200..299) {
+                throw IllegalStateException("HTTP $kod")
+            }
+
+            return JSONArray(
+                baglanti.inputStream.bufferedReader().use {
+                    it.readText()
+                }
+            )
+        } finally {
+            baglanti.disconnect()
+        }
+    }
+
+    fun filtreEkle(icerik: String, aciklama: String): JSONObject {
+        val veri = JSONObject().apply {
+            put("icerik_adi", icerik)
+            put("aciklama", aciklama)
+        }
+
+        return jsonIstegi("/profil/filtreler", "POST", veri)
+    }
+
+    fun filtreSil(id: Int) {
+        val baglanti = URL("$BASE_URL/profil/filtreler/$id")
+            .openConnection() as HttpURLConnection
+
+        try {
+            baglanti.requestMethod = "DELETE"
+            baglanti.connectTimeout = 10000
+            baglanti.readTimeout = 30000
+            yetkilendir(baglanti)
+
+            val kod = baglanti.responseCode
+
+            if (kod == 401) {
+                OturumYoneticisi.oturumKapat()
+            }
+
+            if (kod !in 200..299) {
+                throw IllegalStateException("HTTP $kod")
+            }
+        } finally {
+            baglanti.disconnect()
+        }
+    }
+
+    fun analizGecmisiGetir(cilt: Boolean): JSONArray {
+
+        val endpoint = if (cilt)
+            "/gecmis/cilt" else "/gecmis/kozmetik"
+
+        val baglanti = URL("$BASE_URL$endpoint?limit=50")
+            .openConnection() as HttpURLConnection
+
+        try {
+            baglanti.requestMethod = "GET"
+            baglanti.connectTimeout = 10000
+            baglanti.readTimeout = 30000
+
+            yetkilendir(baglanti)
+
+            val kod = baglanti.responseCode
+
+            if (kod == 401) {
+                OturumYoneticisi.oturumKapat()
+            }
+
+            if (kod !in 200..299) {
+                throw IllegalStateException("HTTP $kod")
+            }
+
+            return JSONArray(
+                baglanti.inputStream.bufferedReader().use {
+                    it.readText()
+                }
+            )
 
         } finally {
             baglanti.disconnect()
