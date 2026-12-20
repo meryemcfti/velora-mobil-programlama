@@ -76,6 +76,21 @@
             android:layout_height="wrap_content"
             android:textSize="13sp" />
 
+
+        <Button
+            android:id="@+id/btnBarkodOkut"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="QR / Barkod Okut"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnManuelBarkod"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Manuel Barkod Gir"
+            android:layout_marginBottom="12dp" />
+
         <Button
             android:id="@+id/btnIcerikGaleridenSec"
             android:layout_width="match_parent"

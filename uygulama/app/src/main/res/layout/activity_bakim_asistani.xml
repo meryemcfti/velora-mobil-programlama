@@ -45,6 +45,12 @@
             android:text="Önerileri yenile" />
 
         <Button
+            android:id="@+id/btnBakimRutinler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bakım rutinlerimi yönet" />
+
+        <Button
             android:id="@+id/btnBakimGeri"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

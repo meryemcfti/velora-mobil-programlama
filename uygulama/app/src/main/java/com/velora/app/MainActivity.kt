@@ -32,6 +32,10 @@ class MainActivity : GuvenliActivity() {
             startActivity(Intent(this, BakimAsistaniActivity::class.java))
         }
 
+        findViewById<Button>(R.id.btnRutinler).setOnClickListener {
+            startActivity(Intent(this, RutinlerActivity::class.java))
+        }
+
         findViewById<Button>(R.id.btnProfil).setOnClickListener {
             startActivity(Intent(this, ProfilActivity::class.java))
         }
@@ -50,6 +54,13 @@ class MainActivity : GuvenliActivity() {
         Thread {
             try {
                 val sonuc = VeloraApi.saglikKontrol()
+
+                try {
+                    HatirlatmaYoneticisi.senkronizeEt(applicationContext)
+                } catch (e: Exception) {
+                    Log.w("Velora", "Hatirlatma senkronizasyonu basarisiz")
+                }
+
 
                 runOnUiThread {
                     Toast.makeText(
@@ -95,6 +106,7 @@ class MainActivity : GuvenliActivity() {
 
     private fun giriseDon() {
         OturumYoneticisi.oturumKapat()
+        HatirlatmaYoneticisi.tumunuIptal(applicationContext)
         val intent = Intent(this, GirisActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
             Intent.FLAG_ACTIVITY_CLEAR_TASK

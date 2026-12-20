@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.*
 import org.json.JSONArray
+import org.json.JSONObject
 
 class BakimAsistaniActivity : GuvenliActivity() {
 
@@ -24,6 +25,11 @@ class BakimAsistaniActivity : GuvenliActivity() {
         findViewById<Button>(R.id.btnBakimProfil)
             .setOnClickListener {
                 startActivity(Intent(this, CiltProfiliActivity::class.java))
+            }
+
+        findViewById<Button>(R.id.btnBakimRutinler)
+            .setOnClickListener {
+                startActivity(Intent(this, RutinlerActivity::class.java))
             }
 
         findViewById<Button>(R.id.btnBakimGeri)
@@ -60,6 +66,95 @@ class BakimAsistaniActivity : GuvenliActivity() {
         return (0 until dizi.length()).joinToString("\n\n") { i ->
             val isaret = if (numarali) "${i + 1}." else "•"
             "$isaret ${dizi.optString(i)}"
+        }
+    }
+
+
+    private fun gorselOnerileriGoster(sonuc: JSONObject) {
+
+        val analizMevcut = sonuc.optBoolean(
+            "gorsel_analiz_mevcut", false
+        )
+
+        if (!analizMevcut) {
+
+            bolumEkle(
+                "Cilt analizine özel öneriler",
+                "Görsel öneriler için önce cilt analizi yapabilirsiniz."
+            )
+
+            val analizButonu = Button(this).apply {
+                text = "Cilt analizi yap"
+                setOnClickListener {
+                    startActivity(
+                        Intent(
+                            this@BakimAsistaniActivity,
+                            CiltAnaliziActivity::class.java
+                        )
+                    )
+                }
+            }
+
+            sonucAlani.addView(analizButonu)
+            return
+        }
+
+        val tarih = sonuc.optString(
+            "gorsel_analiz_tarihi", ""
+        )
+
+        val tarihMetni = if (
+            tarih.isNotBlank() && tarih != "null"
+        ) {
+            tarih.take(10)
+        } else {
+            "Belirtilmemiş"
+        }
+
+        bolumEkle(
+            "Cilt analizine özel öneriler",
+            "Analiz tarihi: $tarihMetni\n" +
+            "Son başarılı bölgesel analiziniz esas alınmıştır."
+        )
+
+        val oneriler = sonuc.optJSONArray(
+            "gorsel_oneriler"
+        )
+
+        if (oneriler == null || oneriler.length() == 0) {
+
+            sonucAlani.addView(TextView(this).apply {
+                text = "Bu analizden ek görsel bakım önerisi oluşturulmadı. Bu durum tüm cilt bulgularının normal olduğu anlamına gelmez."
+                textSize = 16f
+            })
+
+            return
+        }
+
+        for (i in 0 until oneriler.length()) {
+
+            val oneri = oneriler.optJSONObject(i)
+                ?: continue
+
+            val baslik = oneri.optString("baslik")
+            val seviye = oneri.optString("seviye")
+            val bolgeler = oneri.optJSONArray("bolgeler")
+
+            val bolgeMetni = if (bolgeler != null) {
+                (0 until bolgeler.length())
+                    .joinToString(", ") {
+                        bolgeler.optString(it)
+                    }
+            } else {
+                "Belirtilmemiş"
+            }
+
+            bolumEkle(
+                baslik,
+                "Görünüm seviyesi: $seviye\n" +
+                "Bölgeler: $bolgeMetni\n\n" +
+                oneri.optString("oneri")
+            )
         }
     }
 
@@ -114,6 +209,8 @@ class BakimAsistaniActivity : GuvenliActivity() {
                     }
 
                     bolumEkle("Bakım hedefleriniz", hedefMetni)
+
+                    gorselOnerileriGoster(sonuc)
 
                     bolumEkle(
                         "Kişisel içerik filtreleri",

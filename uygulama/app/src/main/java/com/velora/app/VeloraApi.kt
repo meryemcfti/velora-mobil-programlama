@@ -272,6 +272,37 @@ object VeloraApi {
     }
 
 
+
+    fun rutinleriGetir(): JSONArray =
+        jsonIstegi("/rutinler", "GET").getJSONArray("rutinler")
+
+    fun rutinOlustur(veri: JSONObject): JSONObject =
+        jsonIstegi("/rutinler", "POST", veri)
+
+    fun rutinGuncelle(id: Int, veri: JSONObject): JSONObject =
+        jsonIstegi("/rutinler/$id", "PUT", veri)
+
+    fun rutinSil(id: Int): JSONObject =
+        jsonIstegi("/rutinler/$id", "DELETE")
+
+    fun oneridenRutinOlustur(tip: String): JSONObject =
+        jsonIstegi("/rutinler/oneriden/olustur?rutin_tipi=$tip", "POST")
+
+    fun hatirlatmalariGetir(rutinId: Int): JSONArray =
+        jsonIstegi("/rutinler/$rutinId/hatirlatmalar", "GET")
+            .getJSONArray("hatirlatmalar")
+
+    fun hatirlatmaEkle(rutinId: Int, veri: JSONObject): JSONObject =
+        jsonIstegi("/rutinler/$rutinId/hatirlatmalar", "POST", veri)
+
+    fun hatirlatmaGuncelle(
+        rutinId: Int, id: Int, veri: JSONObject
+    ): JSONObject =
+        jsonIstegi("/rutinler/$rutinId/hatirlatmalar/$id", "PUT", veri)
+
+    fun hatirlatmaSil(rutinId: Int, id: Int): JSONObject =
+        jsonIstegi("/rutinler/$rutinId/hatirlatmalar/$id", "DELETE")
+
     fun bakimOnerileriGetir(): JSONObject {
         return jsonIstegi("/bakim/oneriler", "GET")
     }
@@ -393,6 +424,21 @@ object VeloraApi {
         return (0 until dizi.length()).map {
             dizi.getJSONObject(it).getString("inci")
         }
+    }
+
+
+    fun barkodSorgula(barkod: String): JSONObject {
+        require(
+            barkod.all { it in '0'..'9' } &&
+            barkod.length in listOf(8, 12, 13, 14)
+        ) {
+            "Gecersiz barkod."
+        }
+
+        return jsonIstegi(
+            "/urun/barkod/$barkod",
+            "GET"
+        )
     }
 
 }

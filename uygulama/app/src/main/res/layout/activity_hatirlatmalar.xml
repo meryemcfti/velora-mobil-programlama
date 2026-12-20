@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bakım Hatırlatmalarım"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnYeniHatirlatma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Yeni hatırlatma ekle" />
+
+        <TextView
+            android:id="@+id/txtHatirlatmaDurum"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:id="@+id/hatirlatmaListesi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/btnHatirlatmaGeri"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Geri dön" />
+
+    </LinearLayout>
+</ScrollView>

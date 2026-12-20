@@ -1,6 +1,11 @@
 
 package com.velora.app
 
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+
+
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -82,6 +87,19 @@ class IcerikAnaliziActivity : GuvenliActivity() {
         enableEdgeToEdge()
 
         setContentView(R.layout.activity_icerik_analizi)
+
+        findViewById<android.widget.Button>(
+            R.id.btnBarkodOkut
+        ).setOnClickListener {
+            barkodOkut()
+        }
+
+        findViewById<android.widget.Button>(
+            R.id.btnManuelBarkod
+        ).setOnClickListener {
+            manuelBarkodGir()
+        }
+
 
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(R.id.main)
@@ -954,10 +972,18 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
     private fun islemDevamEdiyor(): Boolean {
 
-        return ocrDevamEdiyor || analizDevamEdiyor
+        return ocrDevamEdiyor || analizDevamEdiyor || barkodDevamEdiyor
     }
 
     private fun islemArayuzunuGuncelle() {
+        findViewById<android.widget.Button>(
+            R.id.btnBarkodOkut
+        ).isEnabled = !islemDevamEdiyor()
+
+        findViewById<android.widget.Button>(
+            R.id.btnManuelBarkod
+        ).isEnabled = !islemDevamEdiyor()
+
 
         val islemVar = islemDevamEdiyor()
 
@@ -1218,4 +1244,161 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
         super.onSaveInstanceState(outState)
     }
+
+    private var barkodDevamEdiyor = false
+
+    private fun barkodOkut() {
+        if (islemDevamEdiyor()) return
+
+        val secenekler = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(
+                Barcode.FORMAT_EAN_13,
+                Barcode.FORMAT_EAN_8,
+                Barcode.FORMAT_UPC_A,
+                Barcode.FORMAT_QR_CODE,
+                Barcode.FORMAT_ITF
+            )
+            .build()
+
+        GmsBarcodeScanning.getClient(this, secenekler)
+            .startScan()
+            .addOnSuccessListener { sonuc ->
+                if (!isFinishing && !isDestroyed) {
+                    barkodSorgula(sonuc.rawValue.orEmpty())
+                }
+            }
+            .addOnFailureListener {
+                if (!isFinishing && !isDestroyed) {
+                    android.widget.Toast.makeText(
+                        this,
+                        "Barkod okuyucu acilamadi. Manuel girisi kullanabilirsiniz.",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+    }
+
+    private fun manuelBarkodGir() {
+        if (islemDevamEdiyor()) return
+
+        val giris = android.widget.EditText(this).apply {
+            hint = "Urun barkodu"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(
+                android.text.InputFilter.LengthFilter(14)
+            )
+        }
+
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Manuel Barkod Gir")
+            .setView(giris)
+            .setPositiveButton("Sorgula") { _, _ ->
+                barkodSorgula(giris.text.toString())
+            }
+            .setNegativeButton("Iptal", null)
+            .show()
+    }
+
+    private fun barkodSorgula(deger: String) {
+        if (islemDevamEdiyor()) return
+
+        val barkod = deger.trim()
+
+        if (
+            barkod.length !in listOf(8, 12, 13, 14) ||
+            !barkod.all { it in '0'..'9' }
+        ) {
+            android.widget.Toast.makeText(
+                this,
+                "Gecerli bir urun barkodu okutunuz.",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
+        barkodDevamEdiyor = true
+        islemArayuzunuGuncelle()
+
+        Thread {
+            try {
+                val sonuc = VeloraApi.barkodSorgula(barkod)
+
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        barkodSonucunuGoster(sonuc)
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        androidx.appcompat.app.AlertDialog.Builder(
+                            this
+                        )
+                            .setTitle("Barkod sorgulanamadi")
+                            .setMessage(
+                                "Barkodu kontrol edin veya OCR kullanin."
+                            )
+                            .setPositiveButton("Tamam", null)
+                            .show()
+                    }
+                }
+            } finally {
+                runOnUiThread {
+                    barkodDevamEdiyor = false
+                    if (!isFinishing && !isDestroyed) {
+                        islemArayuzunuGuncelle()
+                    }
+                }
+            }
+        }.start()
+    }
+
+    private fun barkodSonucunuGoster(sonuc: JSONObject) {
+        val bulundu = sonuc.optBoolean("bulundu")
+        val kategori = sonuc.optString("kategori_durumu")
+        val icerikler = sonuc.optString("icerikler")
+
+        val urun = sonuc.optString("urun_adi")
+        val marka = sonuc.optString("marka")
+
+        val mesaj = when {
+            !bulundu ->
+                "Urun veri tabaninda bulunamadi."
+            kategori == "kozmetik_degil" ->
+                "Bu urun kozmetik kategorisinde degil."
+            kategori != "kozmetik" ->
+                "Urunun kozmetik kategorisi dogrulanamadi."
+            icerikler.isBlank() ->
+                "Urunun icerik listesi bulunamadi."
+            else -> ""
+        }
+
+        if (mesaj.isNotEmpty()) {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Barkod sorgulama sonucu")
+                .setMessage(
+                    "$mesaj\n\nKozmetik urununuzun icerik etiketini OCR ile okuyabilirsiniz."
+                )
+                .setPositiveButton("Tamam", null)
+                .show()
+            return
+        }
+
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(urun.ifBlank { "Urun bulundu" })
+            .setMessage(
+                "Marka: $marka\n" +
+                "Kaynak: Open Beauty Facts\n\n" +
+                "$icerikler\n\n" +
+                "Icerikleri ambalajdan dogrulayiniz. " +
+                "Aktarirsaniz mevcut icerik listeniz degistirilecektir."
+            )
+            .setPositiveButton("Icerikleri Aktar") { _, _ ->
+                duzenlemeyiBitir()
+                listeyiKaydet(icerikleriAyir(icerikler))
+            }
+            .setNegativeButton("Vazgec", null)
+            .show()
+    }
+
 }
