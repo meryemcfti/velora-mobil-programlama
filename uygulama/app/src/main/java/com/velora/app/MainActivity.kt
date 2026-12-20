@@ -25,6 +25,13 @@ class MainActivity : GuvenliActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
+        findViewById<Button>(R.id.btnKoleksiyon)
+            .setOnClickListener {
+                startActivity(
+                    Intent(this, KoleksiyonActivity::class.java)
+                )
+            }
+
         findViewById<TextView>(R.id.txtHosgeldin).text =
             "Hoş geldin, ${OturumYoneticisi.kullaniciAdi}!"
 

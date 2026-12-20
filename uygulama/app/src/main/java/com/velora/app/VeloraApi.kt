@@ -441,4 +441,115 @@ object VeloraApi {
         )
     }
 
+
+    // Urun koleksiyonu
+
+    fun urunleriGetir(): JSONObject =
+        jsonIstegi("/urunler", "GET")
+
+    fun urunEkle(veri: JSONObject): JSONObject =
+        jsonIstegi("/urunler", "POST", veri)
+
+    fun urunGuncelle(id: Int, veri: JSONObject): JSONObject =
+        jsonIstegi("/urunler/$id", "PATCH", veri)
+
+    fun urunSil(id: Int): JSONObject =
+        jsonIstegi("/urunler/$id", "DELETE")
+
+
+    // Kisisel urun listeleri
+
+    fun listeleriGetir(): JSONArray =
+        jsonIstegi("/listeler", "GET")
+            .getJSONArray("listeler")
+
+    fun listeOlustur(veri: JSONObject): JSONObject =
+        jsonIstegi("/listeler", "POST", veri)
+
+    fun listeGetir(id: Int): JSONObject =
+        jsonIstegi("/listeler/$id", "GET")
+
+    fun listeGuncelle(id: Int, veri: JSONObject): JSONObject =
+        jsonIstegi("/listeler/$id", "PUT", veri)
+
+    fun listeSil(id: Int): JSONObject =
+        jsonIstegi("/listeler/$id", "DELETE")
+
+    fun listeyeUrunEkle(
+        listeId: Int, urunId: Int
+    ): JSONObject =
+        jsonIstegi(
+            "/listeler/$listeId/urunler",
+            "POST",
+            JSONObject().put("urun_id", urunId)
+        )
+
+
+    fun listeyeTopluUrunEkle(
+        listeId: Int, urunIdleri: List<Int>
+    ): JSONObject {
+        require(urunIdleri.size in 1..100)
+        require(urunIdleri.all { it > 0 })
+        require(urunIdleri.distinct().size == urunIdleri.size)
+
+        val dizi = org.json.JSONArray()
+        urunIdleri.forEach { dizi.put(it) }
+
+        return jsonIstegi(
+            "/listeler/$listeId/urunler/toplu",
+            "POST",
+            JSONObject().put("urun_idleri", dizi)
+        )
+    }
+
+    fun listedenUrunSil(
+        listeId: Int, urunId: Int
+    ): JSONObject =
+        jsonIstegi(
+            "/listeler/$listeId/urunler/$urunId",
+            "DELETE"
+        )
+
+
+    // QR paylasim islemleri
+
+    fun listePaylas(id: Int): JSONObject =
+        jsonIstegi("/listeler/$id/paylas", "POST")
+
+    fun listePaylasiminiKapat(id: Int): JSONObject =
+        jsonIstegi("/listeler/$id/paylas", "DELETE")
+
+    private fun qrAnahtari(qr: String): String {
+        val prefix = "velora://liste/"
+        require(qr.startsWith(prefix)) {
+            "Bu bir Velora liste QR kodu degil."
+        }
+
+        val anahtar = qr.removePrefix(prefix)
+
+        require(Regex("[A-Za-z0-9_-]{43}").matches(anahtar)) {
+            "Gecersiz Velora paylasim kodu."
+        }
+
+        return anahtar
+    }
+
+    fun paylasilanListeyiGetir(qr: String): JSONObject {
+        val anahtar = qrAnahtari(qr)
+        return jsonIstegi(
+            "/listeler/paylasilan/$anahtar", "GET"
+        )
+    }
+
+    fun paylasilanUrunuKaydet(
+        qr: String, urunId: Int
+    ): JSONObject {
+        val anahtar = qrAnahtari(qr)
+
+        return jsonIstegi(
+            "/listeler/paylasilan/$anahtar/urunler/$urunId/kaydet",
+            "POST"
+        )
+    }
+
 }

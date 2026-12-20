@@ -901,6 +901,11 @@ class IcerikAnaliziActivity : GuvenliActivity() {
         AlertDialog.Builder(this)
             .setTitle("İçerik Analizi Sonuçları")
             .setView(scrollView)
+            .setNeutralButton("Koleksiyonuma kaydet") { _, _ ->
+                koleksiyonaKaydetDialog(
+                    mevcutIcerikler().joinToString(", ")
+                )
+            }
             .setPositiveButton("Tamam", null)
             .show()
     }
@@ -1105,6 +1110,8 @@ class IcerikAnaliziActivity : GuvenliActivity() {
             .isEnabled = !islemDevamEdiyor()
 
         if (yeniFotograf) {
+            urunBilgileriniSifirla()
+
             duzenlemeyiBitir()
 
             findViewById<EditText>(R.id.edtIcerikler)
@@ -1247,6 +1254,17 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
     private var barkodDevamEdiyor = false
 
+    private var urunBarkodu = ""
+    private var urunAdi = ""
+    private var urunMarkasi = ""
+
+    private fun urunBilgileriniSifirla() {
+        urunBarkodu = ""
+        urunAdi = ""
+        urunMarkasi = ""
+    }
+
+
     private fun barkodOkut() {
         if (islemDevamEdiyor()) return
 
@@ -1325,7 +1343,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
-                        barkodSonucunuGoster(sonuc)
+                        barkodSonucunuGoster(sonuc, barkod)
                     }
                 }
             } catch (e: Exception) {
@@ -1353,7 +1371,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
         }.start()
     }
 
-    private fun barkodSonucunuGoster(sonuc: JSONObject) {
+    private fun barkodSonucunuGoster(sonuc: JSONObject, barkod: String) {
         val bulundu = sonuc.optBoolean("bulundu")
         val kategori = sonuc.optString("kategori_durumu")
         val icerikler = sonuc.optString("icerikler")
@@ -1395,10 +1413,170 @@ class IcerikAnaliziActivity : GuvenliActivity() {
             )
             .setPositiveButton("Icerikleri Aktar") { _, _ ->
                 duzenlemeyiBitir()
+                urunBarkodu = barkod
+                urunAdi = if (sonuc.isNull("urun_adi")) "" else urun
+                urunMarkasi = if (sonuc.isNull("marka")) "" else marka
+
                 listeyiKaydet(icerikleriAyir(icerikler))
             }
             .setNegativeButton("Vazgec", null)
             .show()
+    }
+
+
+    private fun koleksiyonaKaydetDialog(icerikler: String) {
+        if (icerikler.isBlank()) return
+
+        val alan = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(8))
+        }
+
+        fun girdi(ipucu: String, deger: String = ""): EditText =
+            EditText(this).apply {
+                hint = ipucu
+                setText(deger)
+                alan.addView(this)
+            }
+
+        val ad = girdi("Ürün adı *", urunAdi)
+        val marka = girdi("Marka", urunMarkasi)
+        val kategori = girdi("Kategori")
+        val barkod = girdi("Barkod", urunBarkodu)
+
+        barkod.inputType = android.text.InputType.TYPE_CLASS_NUMBER
+
+        val not = girdi("Kişisel not")
+
+        val favori = CheckBox(this).apply {
+            text = "Favorilerime ekle"
+        }
+
+        alan.addView(favori)
+
+        alan.addView(sonucMetni(
+            "Kaydedilecek içerikler",
+            16f,
+            true
+        ))
+
+        alan.addView(sonucMetni(icerikler, 14f))
+
+        val kaydirma = ScrollView(this).apply {
+            addView(alan)
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Koleksiyonuma kaydet")
+            .setView(kaydirma)
+            .setNegativeButton("Vazgeç", null)
+            .setPositiveButton("Kaydet", null)
+            .create()
+
+        dialog.setOnShowListener {
+            val kaydet = dialog.getButton(
+                AlertDialog.BUTTON_POSITIVE
+            )
+
+            kaydet.setOnClickListener {
+                val urunAdiMetni = ad.text.toString().trim()
+
+                if (urunAdiMetni.isBlank() ||
+                    urunAdiMetni.length > 255
+                ) {
+                    ad.error = "Geçerli bir ürün adı girin."
+                    return@setOnClickListener
+                }
+
+                val kod = barkod.text.toString().trim()
+
+                if (kod.isNotEmpty() &&
+                    (kod.length !in listOf(8, 12, 13, 14) ||
+                    !kod.all { it in '0'..'9' })
+                ) {
+                    barkod.error = "Geçerli bir barkod girin."
+                    return@setOnClickListener
+                }
+
+                if (marka.text.length > 150 ||
+                    kategori.text.length > 100 ||
+                    not.text.length > 2000
+                ) {
+                    Toast.makeText(
+                        this,
+                        "Ürün bilgileri çok uzun.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setOnClickListener
+                }
+
+                val veri = JSONObject().apply {
+                    put("urun_adi", urunAdiMetni)
+                    put("marka", marka.text.toString().trim())
+                    put("kategori", kategori.text.toString().trim())
+                    put("icerikler", icerikler)
+                    put("notlar", not.text.toString().trim())
+                    put("favori", favori.isChecked)
+
+                    if (kod.isNotBlank()) put("barkod", kod)
+                }
+
+                kaydet.isEnabled = false
+                kaydet.text = "Kaydediliyor..."
+                dialog.setCancelable(false)
+                dialog.getButton(
+                    AlertDialog.BUTTON_NEGATIVE
+                ).isEnabled = false
+
+                Thread {
+                    try {
+                        VeloraApi.urunEkle(veri)
+
+                        runOnUiThread {
+                            if (!isFinishing && !isDestroyed) {
+                                dialog.dismiss()
+
+                                AlertDialog.Builder(this)
+                                    .setTitle("Ürün kaydedildi")
+                                    .setMessage(
+                                        "Ürün koleksiyonunuza eklendi."
+                                    )
+                                    .setNegativeButton("Tamam", null)
+                                    .setPositiveButton("Ürünlerime git") { _, _ ->
+                                        startActivity(
+                                            Intent(
+                                                this,
+                                                KoleksiyonActivity::class.java
+                                            )
+                                        )
+                                    }
+                                    .show()
+                            }
+                        }
+                    } catch (e: Exception) {
+                        runOnUiThread {
+                            if (!isFinishing && !isDestroyed) {
+                                kaydet.isEnabled = true
+                                kaydet.text = "Kaydet"
+                                dialog.setCancelable(true)
+
+                                dialog.getButton(
+                                    AlertDialog.BUTTON_NEGATIVE
+                                ).isEnabled = true
+
+                                Toast.makeText(
+                                    this,
+                                    HataYoneticisi.mesaj(e),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                    }
+                }.start()
+            }
+        }
+
+        dialog.show()
     }
 
 }

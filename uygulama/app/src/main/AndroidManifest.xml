@@ -94,6 +94,28 @@
 
         </provider>
 
+
+        <activity
+            android:name=".UrunlerActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+
+        <activity
+            android:name=".UrunListeleriActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+
+        <activity
+            android:name=".PaylasilanListeActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".KoleksiyonActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>
