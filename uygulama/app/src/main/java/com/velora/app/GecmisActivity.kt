@@ -40,6 +40,13 @@ class GecmisActivity : GuvenliActivity() {
         findViewById<Button>(R.id.btnGecmisGeri)
             .setOnClickListener { finish() }
 
+        findViewById<Button>(R.id.btnCiltGelisimi)
+            .setOnClickListener {
+                startActivity(android.content.Intent(
+                    this, CiltGelisimiActivity::class.java
+                ))
+            }
+
         gecmisiYukle(true)
     }
 

@@ -31,6 +31,12 @@
             android:layout_height="wrap_content"
             android:text="Kozmetik analizlerim" />
 
+        <Button
+            android:id="@+id/btnCiltGelisimi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cilt gelişimim" />
+
         <TextView
             android:id="@+id/txtGecmisDurum"
             android:layout_width="match_parent"

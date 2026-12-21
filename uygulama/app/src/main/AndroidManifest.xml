@@ -116,6 +116,9 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".CiltGelisimiActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

@@ -444,6 +444,18 @@ object VeloraApi {
 
     // Urun koleksiyonu
 
+    fun ciltKarsilastir(ilkId: Int, sonId: Int): JSONObject =
+        jsonIstegi(
+            "/cilt-gelisimi/karsilastir?ilk_id=$ilkId&son_id=$sonId",
+            "GET"
+        )
+
+    fun ciltGelisimGrafigi(bolge: String, olcum: String): JSONObject =
+        jsonIstegi(
+            "/cilt-gelisimi/grafik?bolge=$bolge&olcum=$olcum",
+            "GET"
+        )
+
     fun urunleriGetir(): JSONObject =
         jsonIstegi("/urunler", "GET")
 
