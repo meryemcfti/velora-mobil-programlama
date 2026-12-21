@@ -1,77 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/authRoot"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
+<?xml version='1.0' encoding='utf-8'?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/authRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/velora_canvas" android:fitsSystemWindows="true" android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/velora_v2_margin">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="velora." android:gravity="center" android:textSize="38sp" android:textColor="@color/velora_primary" android:fontFamily="serif" android:layout_marginBottom="8dp" />
+        <com.velora.app.VeloraMozaikView android:layout_width="match_parent" android:layout_height="@dimen/velora_auth_mosaic" android:importantForAccessibility="no" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center_vertical"
-        android:padding="28dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Velora"
-            android:textSize="38sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/txtBaslik"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="24dp"
-            android:textSize="24sp" />
-
-        <EditText
-            android:id="@+id/edtAd"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Adınız"
-            android:inputType="textPersonName"
-            android:visibility="gone" />
-
-        <EditText
-            android:id="@+id/edtEmail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="E-posta"
-            android:inputType="textEmailAddress" />
-
-        <EditText
-            android:id="@+id/edtSifre"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Şifre"
-            android:inputType="textPassword" />
-
-        <Button
-            android:id="@+id/btnOnay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" />
-
-        <Button
-            android:id="@+id/btnGecis"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <ProgressBar
-            android:id="@+id/progressAuth"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_gravity="center"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/txtDurum"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" />
-
+        <Space android:layout_width="match_parent" android:layout_height="18dp" />
+        <TextView android:id="@+id/txtBaslik" android:textSize="32sp" android:textColor="@color/velora_ink" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/velora_editorial" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:background="@drawable/velora_v2_card" android:layout_marginTop="12dp">
+            <EditText android:id="@+id/edtAd" android:hint="Adınız" android:inputType="textPersonName" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/velora_v2_input" android:padding="15dp" android:minHeight="54dp" android:textSize="16sp" android:textColor="@color/velora_ink" android:textColorHint="@color/velora_muted" />
+            <Space android:layout_width="match_parent" android:layout_height="8dp" />
+            <EditText android:id="@+id/edtEmail" android:hint="E-posta" android:inputType="textEmailAddress" android:background="@drawable/velora_v2_input" android:padding="15dp" android:minHeight="54dp" android:textColor="@color/velora_ink" android:textColorHint="@color/velora_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" />
+            <Space android:layout_width="match_parent" android:layout_height="8dp" />
+            <EditText android:id="@+id/edtSifre" android:hint="Şifre" android:inputType="textPassword" android:background="@drawable/velora_v2_input" android:padding="15dp" android:minHeight="54dp" android:textColor="@color/velora_ink" android:textColorHint="@color/velora_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" />
+            <Space android:layout_width="match_parent" android:layout_height="14dp" />
+            <Button android:id="@+id/btnOnay" style="@style/Widget.Velora.Button" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" />
+            <Button android:id="@+id/btnGecis" style="@style/Widget.Velora.Button.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
+            <ProgressBar android:id="@+id/progressAuth" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="center" android:visibility="gone" android:indeterminateTint="@color/velora_primary" />
+            <TextView android:id="@+id/txtDurum" android:textColor="@color/velora_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:layout_marginTop="10dp" android:layout_marginBottom="6dp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

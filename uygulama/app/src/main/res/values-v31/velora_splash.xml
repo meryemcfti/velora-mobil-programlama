@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Velora" parent="Base.Theme.Velora">
+        <item name="android:windowSplashScreenBackground">@color/velora_logo_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/velora_mark</item>
+    </style>
+</resources>

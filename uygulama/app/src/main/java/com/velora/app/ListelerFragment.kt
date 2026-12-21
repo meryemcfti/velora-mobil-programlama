@@ -135,7 +135,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
         baslik: String,
         tikla: () -> Unit
     ) {
-        alan.addView(Button(requireContext()).apply {
+        alan.addView(veloraKartButonu(requireContext()).apply {
             text = baslik
             setOnClickListener {
                 if (!islemSuruyor) tikla()
@@ -147,14 +147,13 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
         val id = liste.getInt("id")
 
         val kart = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(16), dp(12), dp(16))
+            veloraKartDuzeni()
         }
 
         kart.addView(TextView(requireContext()).apply {
             text = liste.optString("liste_adi")
             textSize = 22f
-            setTypeface(null, android.graphics.Typeface.BOLD)
+            veloraBaslik()
         })
 
         val aciklama = metin(liste, "aciklama")
@@ -185,7 +184,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
             })
 
             butonEkle(kart, "Listeden çıkar") {
-                AlertDialog.Builder(requireContext())
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                     .setTitle("Ürünü listeden çıkar")
                     .setMessage(
                         "Ürün kendi koleksiyonunuzda kalacaktır."
@@ -220,7 +219,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
             }
 
             butonEkle(kart, "Paylaşımı kapat") {
-                AlertDialog.Builder(requireContext())
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                     .setTitle("Paylaşımı kapat")
                     .setMessage(
                         "Daha önce gönderdiğiniz QR kodları " +
@@ -237,7 +236,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
 
         } else {
             butonEkle(kart, "QR ile paylaşımı aç") {
-                AlertDialog.Builder(requireContext())
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                     .setTitle("Listeyi paylaş")
                     .setMessage(
                         "QR koduna sahip Velora kullanıcıları " +
@@ -269,7 +268,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
         }
 
         butonEkle(kart, "Listeyi sil") {
-            AlertDialog.Builder(requireContext())
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Listeyi sil")
                 .setMessage(
                     "Liste ve paylaşım bağlantısı silinecek. " +
@@ -285,7 +284,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
         kartlar.addView(kart)
 
         kartlar.addView(View(requireContext()).apply {
-            setBackgroundColor(0x40888888)
+            setBackgroundColor(0x00FFFFFF)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(1)
             )
@@ -319,7 +318,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
                 "QR koduna sahip Velora kullanıcıları tarafından görülebilir."
         })
 
-        val dialog = AlertDialog.Builder(requireContext())
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
             .setTitle(
                 if (liste == null) "Yeni liste"
                 else "Listeyi düzenle"
@@ -402,7 +401,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
 
                     val secimler = BooleanArray(adaylar.size)
 
-                    val dialog = AlertDialog.Builder(requireContext())
+                    val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                         .setTitle("Listeye ürün ekle")
                         .setMultiChoiceItems(adlar, secimler) { pencere, sira, secili ->
                             secimler[sira] = secili
@@ -530,7 +529,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
                     "Paylaşımı kapatarak kodu geçersiz kılabilirsin."
             })
 
-            AlertDialog.Builder(requireContext())
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(liste.optString("liste_adi"))
                 .setView(alan)
                 .setNegativeButton("Kapat", null)

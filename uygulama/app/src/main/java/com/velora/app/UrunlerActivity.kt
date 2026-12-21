@@ -144,10 +144,10 @@ class UrunlerActivity : GuvenliActivity() {
             })
         }
 
-        kart.addView(Button(this).apply {
+        kart.addView(veloraKartButonu(this).apply {
             text = "İçerikleri görüntüle"
             setOnClickListener {
-                AlertDialog.Builder(this@UrunlerActivity)
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@UrunlerActivity)
                     .setTitle(urun.optString("urun_adi"))
                     .setMessage(
                         metin(urun, "icerikler").ifBlank {
@@ -159,7 +159,7 @@ class UrunlerActivity : GuvenliActivity() {
             }
         })
 
-        kart.addView(Button(this).apply {
+        kart.addView(veloraKartButonu(this).apply {
             text = if (favori)
                 "Favorilerden çıkar"
             else
@@ -176,15 +176,16 @@ class UrunlerActivity : GuvenliActivity() {
             }
         })
 
-        kart.addView(Button(this).apply {
+        kart.addView(veloraKartButonu(this).apply {
             text = "Notu düzenle"
             setOnClickListener {
                 if (!islemSuruyor) notDuzenle(id, not)
             }
         })
 
-        kart.addView(Button(this).apply {
+        kart.addView(veloraKartButonu(this).apply {
             text = "Koleksiyondan sil"
+                veloraTehlikeliEylem()
             setOnClickListener {
                 if (!islemSuruyor) urunSilDialog(id)
             }
@@ -230,7 +231,7 @@ class UrunlerActivity : GuvenliActivity() {
             addView(alan)
         }
 
-        val dialog = AlertDialog.Builder(this)
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Yeni ürün")
             .setView(kaydirma)
             .setNegativeButton("Vazgeç", null)
@@ -277,7 +278,7 @@ class UrunlerActivity : GuvenliActivity() {
             hint = "Kişisel notunuz"
         }
 
-        AlertDialog.Builder(this)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Notu düzenle")
             .setView(girdi)
             .setNegativeButton("Vazgeç", null)
@@ -296,7 +297,7 @@ class UrunlerActivity : GuvenliActivity() {
     }
 
     private fun urunSilDialog(id: Int) {
-        AlertDialog.Builder(this)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Ürünü sil")
             .setMessage("Ürün koleksiyonunuzdan kaldırılsın mı?")
             .setNegativeButton("Vazgeç", null)

@@ -167,11 +167,11 @@ class PaylasilanListeActivity : GuvenliActivity() {
                 })
             }
 
-            kartlar.addView(Button(this).apply {
+            kartlar.addView(veloraKartButonu(this).apply {
                 text = "İçerikleri görüntüle"
 
                 setOnClickListener {
-                    AlertDialog.Builder(this@PaylasilanListeActivity)
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(this@PaylasilanListeActivity)
                         .setTitle(urun.optString("urun_adi"))
                         .setMessage(
                             if (urun.isNull("icerikler"))
@@ -184,7 +184,7 @@ class PaylasilanListeActivity : GuvenliActivity() {
                 }
             })
 
-            kartlar.addView(Button(this).apply {
+            kartlar.addView(veloraKartButonu(this).apply {
                 val kayitli = id in kayitliIdler
 
                 text = if (kayitli)

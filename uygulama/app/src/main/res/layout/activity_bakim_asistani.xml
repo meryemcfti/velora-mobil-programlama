@@ -1,60 +1,27 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:fitsSystemWindows="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Bakım Asistanım"
-            android:textSize="30sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/txtBakimDurum"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="16sp" />
-
-        <LinearLayout
-            android:id="@+id/bakimSonucAlani"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <Button
-            android:id="@+id/btnBakimProfil"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Cilt profilimi düzenle" />
-
-        <Button
-            android:id="@+id/btnBakimYenile"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Önerileri yenile" />
-
-        <Button
-            android:id="@+id/btnBakimRutinler"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Bakım rutinlerimi yönet" />
-
-        <Button
-            android:id="@+id/btnBakimGeri"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Geri dön" />
-
+<?xml version='1.0' encoding='utf-8'?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:fitsSystemWindows="true" android:background="@color/velora_canvas" android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/velora_v2_margin">
+        <Button android:id="@+id/btnBakimGeri" android:layout_width="wrap_content" android:text="Geri" style="@style/Widget.Velora.Button.Quiet" android:layout_height="wrap_content" android:minHeight="48dp" app:icon="@drawable/velora_v2_back" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bakım asistanım" android:textSize="@dimen/velora_page_title" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_editorial" android:lineSpacingExtra="2dp" android:layout_marginBottom="8dp" android:letterSpacing="-0.025" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:background="@drawable/velora_v2_sage" android:layout_marginTop="12dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:padding="0dp" android:layout_weight="1">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sana özel bakım" android:textSize="24sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_editorial" android:lineSpacingExtra="2dp" />
+                    <Space android:layout_width="match_parent" android:layout_height="4dp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cilt profilini ve analizlerini temel alan öneriler." android:textSize="14sp" android:textColor="@color/velora_muted" android:fontFamily="@font/velora_inter_regular" android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+                <ImageView android:layout_width="58dp" android:layout_height="58dp" android:src="@drawable/velora_v2_spark" android:background="@drawable/velora_v2_icon_disc" android:padding="16dp" android:importantForAccessibility="no" android:layout_marginStart="12dp" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <Button android:id="@+id/btnBakimProfil" android:text="Cilt profilim" style="@style/Widget.Velora.V2.Tonal" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_profile" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:layout_weight="1" android:layout_marginEnd="6dp" />
+            <Button android:id="@+id/btnBakimYenile" android:text="Yenile" style="@style/Widget.Velora.Button.Quiet" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="48dp" app:icon="@drawable/velora_v2_refresh" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:layout_weight="1" android:layout_marginStart="6dp" />
+        </LinearLayout>
+        <TextView android:id="@+id/txtBakimDurum" android:textSize="14sp" android:textColor="@color/velora_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="6dp" />
+        <LinearLayout android:id="@+id/bakimSonucAlani" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bakım planı" android:textSize="22sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_inter_bold" android:lineSpacingExtra="2dp" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp" android:background="@drawable/velora_v2_card" android:layout_marginTop="0dp">
+            <Button android:id="@+id/btnBakimRutinler" android:text="Rutinlerimi yönet" style="@style/Widget.Velora.V2.Row" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_clock" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:drawableEnd="@drawable/velora_v2_chevron" android:drawablePadding="12dp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

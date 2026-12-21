@@ -43,7 +43,7 @@ class HatirlatmalarActivity : GuvenliActivity() {
                 as android.app.AlarmManager
 
             if (!alarm.canScheduleExactAlarms()) {
-                AlertDialog.Builder(this)
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                     .setTitle("Hatırlatma izni")
                     .setMessage("Hatırlatmaların zamanında ulaşması için alarm iznini etkinleştirin.")
                     .setPositiveButton("Ayarları aç") { _, _ ->
@@ -100,7 +100,9 @@ class HatirlatmalarActivity : GuvenliActivity() {
                     for (i in 0 until kayitlar.length()) {
                         val h = kayitlar.getJSONObject(i)
 
-                        alan.addView(TextView(this).apply {
+                        val kart = android.widget.LinearLayout(this).apply { veloraKartDuzeni() }
+                        alan.addView(kart)
+                        kart.addView(TextView(this).apply {
                             val saat = saatMetni(
                                 h.getInt("saat"),
                                 h.getInt("dakika")
@@ -109,19 +111,21 @@ class HatirlatmalarActivity : GuvenliActivity() {
                                 "Aktif" else "Pasif"
 
                             text = "${h.getString("baslik")}\n$saat • $aktif"
-                            textSize = 18f
-                            setPadding(0, 24, 0, 8)
+                            textSize = 21f
+                            veloraBaslik()
+                            setPadding(0, 0, 0, 8)
                         })
 
-                        alan.addView(Button(this).apply {
+                        kart.addView(veloraKartButonu(this).apply {
                             text = "Düzenle"
                             setOnClickListener { form(h) }
                         })
 
-                        alan.addView(Button(this).apply {
+                        kart.addView(veloraKartButonu(this).apply {
                             text = "Sil"
+                            veloraTehlikeliEylem()
                             setOnClickListener {
-                                AlertDialog.Builder(this@HatirlatmalarActivity)
+                                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@HatirlatmalarActivity)
                                     .setTitle("Hatırlatmayı sil")
                                     .setMessage("Bu hatırlatma silinsin mi?")
                                     .setNegativeButton("Vazgeç", null)
@@ -164,7 +168,7 @@ class HatirlatmalarActivity : GuvenliActivity() {
             setText(h?.optString("baslik") ?: "Bakım zamanı")
         }
 
-        val saatButonu = Button(this).apply {
+        val saatButonu = veloraKartButonu(this).apply {
             text = saatMetni(saat, dakika)
         }
 
@@ -191,7 +195,7 @@ class HatirlatmalarActivity : GuvenliActivity() {
         alan.addView(saatButonu)
         alan.addView(aktif)
 
-        val dialog = AlertDialog.Builder(this)
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Günlük bakım hatırlatması")
             .setView(alan)
             .setNegativeButton("Vazgeç", null)

@@ -1,96 +1,37 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Cilt Analizi"
-            android:textSize="30sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Cildin hakkında bize bilgi ver."
-            android:textSize="18sp" />
-
-        <EditText
-            android:id="@+id/edtCiltAciklama"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="Cilt yapını, hassasiyetlerini ve yaşadığın sorunları açıklayabilirsin."
-            android:inputType="textMultiLine"
-            android:gravity="top|start"
-            android:minLines="6" />
-
-        <Button
-            android:id="@+id/btnGaleridenSec"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Galeriden Fotoğraf Seç" />
-
-        <Button
-            android:id="@+id/btnCiltKamera"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Kamera ile Fotoğraf Çek" />
-
-        <ImageView
-            android:id="@+id/imgCilt"
-            android:layout_width="match_parent"
-            android:layout_height="250dp"
-            android:layout_marginTop="16dp"
-            android:contentDescription="Seçilen cilt görüntüsü"
-            android:scaleType="fitCenter"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/btnCiltAnalizBaslat"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Cilt Analizini Başlat"
-            android:enabled="false" />
-
-        <ProgressBar
-            android:id="@+id/progressCilt"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginTop="16dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/txtCiltSonuc"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:textSize="16sp"
-            android:textIsSelectable="true"
-            android:visibility="gone" />
-
-
-        <LinearLayout
-            android:id="@+id/ciltSonucKartlari"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="vertical"
-            android:visibility="gone" />
-
+<?xml version='1.0' encoding='utf-8'?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/velora_canvas" android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/velora_v2_margin">
+        <Button android:id="@+id/btnAnalizGeri" android:layout_width="wrap_content" android:text="Geri" style="@style/Widget.Velora.Button.Quiet" android:layout_height="wrap_content" android:minHeight="48dp" app:icon="@drawable/velora_v2_back" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cilt analizi" android:textSize="@dimen/velora_page_title" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_editorial" android:lineSpacingExtra="2dp" android:layout_marginBottom="8dp" android:letterSpacing="-0.025" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Yüzünün 7 bölgesindeki görünümü incele." android:textSize="14sp" android:textColor="@color/velora_muted" android:fontFamily="@font/velora_inter_regular" android:lineSpacingExtra="2dp" />
+        <FrameLayout android:id="@+id/ciltOrnekPanel" android:layout_width="match_parent" android:layout_height="@dimen/velora_v2_scan_height" android:background="@drawable/velora_v2_sand" android:clipToOutline="true" android:layout_marginTop="8dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:padding="16dp" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingEnd="8dp">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/velora_v2_face" android:padding="10dp" android:background="@drawable/velora_v2_icon_disc" android:importantForAccessibility="no" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Yüz fotoğrafı ekle" android:textSize="23sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_inter_bold" android:layout_marginTop="8dp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Önden, net ve iyi aydınlatılmış." android:textSize="14sp" android:textColor="@color/velora_muted" android:fontFamily="@font/velora_inter_regular" android:layout_marginTop="8dp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.1" android:orientation="vertical" android:gravity="center">
+                    <ImageView android:id="@+id/ciltOrnekResim" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:src="@drawable/velora_hero_photo" android:scaleType="centerCrop" android:background="@drawable/velora_v2_photo" android:clipToOutline="true" android:importantForAccessibility="no" />
+                </LinearLayout>
+            </LinearLayout>
+            <ImageView android:id="@+id/imgCilt" android:layout_height="match_parent" android:contentDescription="Seçilen cilt görüntüsü" android:scaleType="fitCenter" android:visibility="gone" android:background="@color/velora_surface" android:clipToOutline="true" android:layout_width="match_parent" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <Button android:id="@+id/btnCiltKamera" android:text="Kamera" style="@style/Widget.Velora.Button" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_camera" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:layout_weight="1" android:layout_marginEnd="6dp" />
+            <Button android:id="@+id/btnGaleridenSec" android:text="Galeri" style="@style/Widget.Velora.V2.Tonal" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_gallery" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:layout_weight="1" android:layout_marginStart="6dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:background="@drawable/velora_v2_card" android:layout_marginTop="12dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cilt notu" android:textSize="22sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_inter_bold" android:lineSpacingExtra="2dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="İsteğe bağlı. Analizine kişisel bir not ekle." android:textSize="14sp" android:textColor="@color/velora_muted" android:fontFamily="@font/velora_inter_regular" android:lineSpacingExtra="2dp" />
+            <Space android:layout_width="match_parent" android:layout_height="8dp" />
+            <EditText android:id="@+id/edtCiltAciklama" android:hint="Cilt yapını, hassasiyetlerini ve yaşadığın sorunları açıklayabilirsin." android:inputType="textMultiLine" android:gravity="top|start" android:minLines="3" android:background="@drawable/velora_v2_input" android:padding="15dp" android:textSize="16sp" android:textColor="@color/velora_ink" android:textColorHint="@color/velora_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="54dp" />
+        </LinearLayout>
+        <Space android:layout_width="match_parent" android:layout_height="12dp" />
+        <Button android:id="@+id/btnCiltAnalizBaslat" android:text="Analize başla" android:enabled="false" style="@style/Widget.Velora.Button" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_face" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" />
+        <ProgressBar android:id="@+id/progressCilt" android:layout_height="6dp" android:layout_marginTop="12dp" android:visibility="gone" style="?android:attr/progressBarStyleHorizontal" android:indeterminate="true" android:indeterminateTint="@color/velora_primary" android:layout_width="match_parent" />
+        <TextView android:id="@+id/txtCiltSonuc" android:textSize="18sp" android:textIsSelectable="true" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/velora_muted" android:layout_marginTop="10dp" android:layout_marginBottom="6dp" android:background="@drawable/velora_v2_card" android:padding="18dp" />
+        <LinearLayout android:id="@+id/ciltSonucKartlari" android:orientation="vertical" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <Button android:id="@+id/btnCiltKaydet" android:text="Analizimi kaydet" android:visibility="gone" style="@style/Widget.Velora.Button" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" />
     </LinearLayout>
 </ScrollView>

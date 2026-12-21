@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="velora_preview_height">280dp</dimen>
+    <dimen name="velora_analysis_title">32sp</dimen>
+</resources>

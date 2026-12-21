@@ -1,60 +1,24 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Analiz Geçmişim"
-            android:textSize="28sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btnGecmisCilt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Cilt analizlerim" />
-
-        <Button
-            android:id="@+id/btnGecmisKozmetik"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Kozmetik analizlerim" />
-
-        <Button
-            android:id="@+id/btnCiltGelisimi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Cilt gelişimim" />
-
-        <TextView
-            android:id="@+id/txtGecmisDurum"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" />
-
-        <LinearLayout
-            android:id="@+id/gecmisListesi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <Button
-            android:id="@+id/btnGecmisGeri"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Geri dön" />
-
+<?xml version='1.0' encoding='utf-8'?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true" android:fillViewport="true" android:background="@color/velora_canvas" android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/velora_v2_margin">
+        <Button android:id="@+id/btnGecmisGeri" android:layout_width="wrap_content" android:text="Geri" style="@style/Widget.Velora.Button.Quiet" android:layout_height="wrap_content" android:minHeight="48dp" app:icon="@drawable/velora_v2_back" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Analiz geçmişim" android:textSize="@dimen/velora_page_title" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_editorial" android:lineSpacingExtra="2dp" android:layout_marginBottom="8dp" android:letterSpacing="-0.025" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:background="@drawable/velora_v2_sage" android:layout_marginTop="12dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:padding="0dp" android:layout_weight="1">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cilt gelişimim" android:textSize="24sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_editorial" android:lineSpacingExtra="2dp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Önceki analizlerini karşılaştır." android:textSize="14sp" android:textColor="@color/velora_muted" android:fontFamily="@font/velora_inter_regular" android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+                <ImageView android:layout_width="54dp" android:layout_height="54dp" android:src="@drawable/velora_v2_chart" android:padding="14dp" android:background="@drawable/velora_v2_icon_disc" android:importantForAccessibility="no" />
+            </LinearLayout>
+            <Button android:id="@+id/btnCiltGelisimi" android:text="Gelişimi gör" style="@style/Widget.Velora.V2.Tonal" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_chart" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Analiz kayıtları" android:textSize="22sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_inter_bold" android:lineSpacingExtra="2dp" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <Button android:id="@+id/btnGecmisCilt" android:text="Cilt" style="@style/Widget.Velora.Button.Outline" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_face" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:layout_weight="1" android:layout_marginEnd="6dp" />
+            <Button android:id="@+id/btnGecmisKozmetik" android:text="Kozmetik" style="@style/Widget.Velora.Button.Outline" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_bag" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:layout_weight="1" android:layout_marginStart="6dp" />
+        </LinearLayout>
+        <TextView android:id="@+id/txtGecmisDurum" android:textColor="@color/velora_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:layout_marginTop="10dp" android:layout_marginBottom="6dp" />
+        <LinearLayout android:id="@+id/gecmisListesi" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" />
     </LinearLayout>
 </ScrollView>

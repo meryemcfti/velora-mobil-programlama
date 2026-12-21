@@ -42,3 +42,14 @@ local.properties
 **/build/
 *.jks
 *.keystore
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*_yedek_*/
+**/__pycache__/
+**/.ipynb_checkpoints/
+**/.gradle/
+**/local.properties

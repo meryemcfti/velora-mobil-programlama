@@ -12,6 +12,34 @@ class RutinlerActivity : GuvenliActivity() {
     private lateinit var durum: TextView
     private var mesgul = false
 
+    private fun bakimBugun(): String =
+        java.text.SimpleDateFormat(
+            "yyyy-MM-dd", java.util.Locale.US
+        ).apply {
+            timeZone = java.util.TimeZone.getTimeZone("Europe/Istanbul")
+        }.format(java.util.Date())
+
+    private fun bakimSeciliTarih(): String {
+        val gun = intent.getStringExtra("secili_gun")
+        val format = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply {
+            isLenient = false
+            timeZone = java.util.TimeZone.getTimeZone("Europe/Istanbul")
+        }
+        return gun?.takeIf {
+            it.matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")) &&
+                it <= bakimBugun() &&
+                runCatching { format.parse(it)?.let { d -> format.format(d) == it } == true }.getOrDefault(false)
+        } ?: bakimBugun()
+    }
+
+    private fun bakimTarihBasligi(tarih: String): String {
+        val tz = java.util.TimeZone.getTimeZone("Europe/Istanbul")
+        val gun = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+            .apply { timeZone = tz }.parse(tarih)
+        return java.text.SimpleDateFormat("d MMMM yyyy, EEEE", java.util.Locale("tr", "TR"))
+            .apply { timeZone = tz }.format(requireNotNull(gun))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_rutinler)
@@ -52,12 +80,14 @@ class RutinlerActivity : GuvenliActivity() {
 
                 HatirlatmaYoneticisi.senkronizeEt(applicationContext)
                 val rutinler = VeloraApi.rutinleriGetir()
+                val tarih = bakimSeciliTarih()
+                val kayitlar = VeloraApi.bakimTakviminiGetir(tarih, tarih)
 
                 runOnUiThread {
                     mesgul = false
                     if (!isFinishing && !isDestroyed &&
                         OturumYoneticisi.oturumVarMi()) {
-                        goster(rutinler)
+                        goster(rutinler, kayitlar, tarih)
                     }
                 }
             } catch (e: Exception) {
@@ -77,21 +107,27 @@ class RutinlerActivity : GuvenliActivity() {
         islem { VeloraApi.oneridenRutinOlustur(tip) }
     }
 
-    private fun goster(rutinler: JSONArray) {
+    private fun goster(rutinler: JSONArray, kayitlar: JSONArray, tarih: String) {
         alan.removeAllViews()
         durum.text = if (rutinler.length() == 0)
             "Henüz bakım rutininiz yok."
         else "${rutinler.length()} bakım rutininiz var."
+        durum.text = bakimTarihBasligi(tarih) + "\n" + durum.text
 
         for (i in 0 until rutinler.length()) {
             val rutin = rutinler.getJSONObject(i)
             val id = rutin.getInt("id")
 
-            alan.addView(TextView(this).apply {
+            val kart = android.widget.LinearLayout(this).apply {
+                veloraKartDuzeni()
+            }
+            alan.addView(kart)
+
+            kart.addView(TextView(this).apply {
                 text = rutin.getString("rutin_adi")
                 textSize = 21f
-                setTypeface(null, android.graphics.Typeface.BOLD)
-                setPadding(0, 24, 0, 8)
+                veloraBaslik()
+                setPadding(0, 0, 0, 8)
             })
 
             val tip = if (rutin.getString("rutin_tipi") == "sabah")
@@ -102,21 +138,43 @@ class RutinlerActivity : GuvenliActivity() {
 
             val adimlar = rutin.getJSONArray("adimlar")
 
-            alan.addView(TextView(this).apply {
-                text = "$tip • $aktif\n\n" +
-                    (0 until adimlar.length()).joinToString("\n") { j ->
-                        val a = adimlar.getJSONObject(j)
-                        "${j + 1}. ${a.getString("adim_adi")}"
+            kart.addView(veloraBilgiSatiri(this, tip, aktif))
+            for (j in 0 until adimlar.length()) {
+                val adim = adimlar.getJSONObject(j)
+                kart.addView(veloraBilgiSatiri(this, "${j + 1}. adım", adim.getString("adim_adi")))
+            }
+
+            val tamamlandi = (0 until kayitlar.length()).any {
+                val kayit = kayitlar.getJSONObject(it)
+                kayit.optInt("rutin_id") == id &&
+                    kayit.optBoolean("tamamlandi")
+            }
+
+            kart.addView(veloraKartButonu(this).apply {
+                text = if (tamamlandi)
+                    "✓ Bakım tamamlandı · Geri al"
+                else
+                    "Bakımımı tamamladım"
+
+                isEnabled = rutin.optBoolean("aktif") && tarih <= bakimBugun()
+
+                if (!tamamlandi) veloraAnaEylem()
+
+                setOnClickListener {
+                    islem {
+                        VeloraApi.bakimTamamlanmaKaydet(
+                            id, tarih, !tamamlandi
+                        )
                     }
-                textSize = 16f
+                }
             })
 
-            alan.addView(Button(this).apply {
+            kart.addView(veloraKartButonu(this).apply {
                 text = "Düzenle"
                 setOnClickListener { rutinFormu(rutin) }
             })
 
-            alan.addView(Button(this).apply {
+            kart.addView(veloraKartButonu(this).apply {
                 text = "Hatırlatmalar"
                 setOnClickListener {
                     if (!mesgul) {
@@ -130,12 +188,13 @@ class RutinlerActivity : GuvenliActivity() {
                 }
             })
 
-            alan.addView(Button(this).apply {
+            kart.addView(veloraKartButonu(this).apply {
                 text = "Sil"
+                veloraTehlikeliEylem()
                 setOnClickListener {
-                    AlertDialog.Builder(this@RutinlerActivity)
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(this@RutinlerActivity)
                         .setTitle("Rutini sil")
-                        .setMessage("Rutin ve bağlı hatırlatmaları silinsin mi?")
+                        .setMessage("Rutin, bağlı hatırlatmalar ve bakım geçmişi silinsin mi?")
                         .setNegativeButton("Vazgeç", null)
                         .setPositiveButton("Sil") { _, _ ->
                             islem { VeloraApi.rutinSil(id) }
@@ -195,7 +254,7 @@ class RutinlerActivity : GuvenliActivity() {
             addView(form)
         }
 
-        val dialog = AlertDialog.Builder(this)
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(if (rutin == null) "Yeni rutin" else "Rutini düzenle")
             .setView(kaydirma)
             .setNegativeButton("Vazgeç", null)

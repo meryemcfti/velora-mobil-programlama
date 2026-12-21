@@ -130,15 +130,14 @@ class UrunlerFragment : Fragment(R.layout.activity_urunler) {
         val favori = urun.optBoolean("favori")
 
         val kart = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(16), dp(12), dp(16))
+            veloraKartDuzeni()
         }
 
         val baslik = TextView(requireContext()).apply {
             text = (if (favori) "♥ " else "") +
                 urun.optString("urun_adi")
             textSize = 21f
-            setTypeface(null, android.graphics.Typeface.BOLD)
+            veloraBaslik()
         }
 
         kart.addView(baslik)
@@ -161,10 +160,10 @@ class UrunlerFragment : Fragment(R.layout.activity_urunler) {
             })
         }
 
-        kart.addView(Button(requireContext()).apply {
+        kart.addView(veloraKartButonu(requireContext()).apply {
             text = "İçerikleri görüntüle"
             setOnClickListener {
-                AlertDialog.Builder(requireContext())
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                     .setTitle(urun.optString("urun_adi"))
                     .setMessage(
                         metin(urun, "icerikler").ifBlank {
@@ -176,7 +175,7 @@ class UrunlerFragment : Fragment(R.layout.activity_urunler) {
             }
         })
 
-        kart.addView(Button(requireContext()).apply {
+        kart.addView(veloraKartButonu(requireContext()).apply {
             text = if (favori)
                 "Favorilerden çıkar"
             else
@@ -193,15 +192,16 @@ class UrunlerFragment : Fragment(R.layout.activity_urunler) {
             }
         })
 
-        kart.addView(Button(requireContext()).apply {
+        kart.addView(veloraKartButonu(requireContext()).apply {
             text = "Notu düzenle"
             setOnClickListener {
                 if (!islemSuruyor) notDuzenle(id, not)
             }
         })
 
-        kart.addView(Button(requireContext()).apply {
+        kart.addView(veloraKartButonu(requireContext()).apply {
             text = "Koleksiyondan sil"
+                veloraTehlikeliEylem()
             setOnClickListener {
                 if (!islemSuruyor) urunSilDialog(id)
             }
@@ -210,7 +210,7 @@ class UrunlerFragment : Fragment(R.layout.activity_urunler) {
         kartlar.addView(kart)
 
         kartlar.addView(View(requireContext()).apply {
-            setBackgroundColor(0x40888888)
+            setBackgroundColor(0x00FFFFFF)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(1)
             )
@@ -247,7 +247,7 @@ class UrunlerFragment : Fragment(R.layout.activity_urunler) {
             addView(alan)
         }
 
-        val dialog = AlertDialog.Builder(requireContext())
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
             .setTitle("Yeni ürün")
             .setView(kaydirma)
             .setNegativeButton("Vazgeç", null)
@@ -294,7 +294,7 @@ class UrunlerFragment : Fragment(R.layout.activity_urunler) {
             hint = "Kişisel notunuz"
         }
 
-        AlertDialog.Builder(requireContext())
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
             .setTitle("Notu düzenle")
             .setView(girdi)
             .setNegativeButton("Vazgeç", null)
@@ -313,7 +313,7 @@ class UrunlerFragment : Fragment(R.layout.activity_urunler) {
     }
 
     private fun urunSilDialog(id: Int) {
-        AlertDialog.Builder(requireContext())
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
             .setTitle("Ürünü sil")
             .setMessage("Ürün koleksiyonunuzdan kaldırılsın mı?")
             .setNegativeButton("Vazgeç", null)

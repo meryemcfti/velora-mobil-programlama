@@ -1,81 +1,31 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Profilim"
-            android:textSize="32sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/txtProfilAd"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:textSize="22sp" />
-
-        <TextView
-            android:id="@+id/txtProfilEmail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/txtProfilPaket"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textSize="18sp" />
-
-        <TextView
-            android:id="@+id/txtProfilDurum"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" />
-
-        <Button
-            android:id="@+id/btnProfilGeri"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Ana ekrana dön" />
-
-        <Button
-            android:id="@+id/btnCiltProfil"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Cilt profilim" />
-
-        <Button
-            android:id="@+id/btnKisiselFiltreler"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Kişisel içerik filtrelerim" />
-
-        <Button
-            android:id="@+id/btnAnalizGecmisi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Analiz geçmişim" />
-
-        <Button
-            android:id="@+id/btnUyelikYonet"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Üyeliğimi yönet" />
-
+<?xml version='1.0' encoding='utf-8'?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/velora_canvas" android:fitsSystemWindows="true" android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/velora_v2_margin">
+        <Button android:id="@+id/btnProfilGeri" android:layout_width="wrap_content" android:text="Geri" style="@style/Widget.Velora.Button.Quiet" android:layout_height="wrap_content" android:minHeight="48dp" app:icon="@drawable/velora_v2_back" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Profilim" android:textSize="@dimen/velora_page_title" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_editorial" android:lineSpacingExtra="2dp" android:layout_marginBottom="8dp" android:letterSpacing="-0.025" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:background="@drawable/velora_v2_sage" android:layout_marginTop="12dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/velora_v2_profile" android:background="@drawable/velora_v2_icon_disc" android:padding="18dp" android:importantForAccessibility="no" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:padding="0dp" android:layout_weight="1" android:layout_marginStart="16dp">
+                    <TextView android:id="@+id/txtProfilAd" android:textSize="25sp" android:textColor="@color/velora_primary" android:fontFamily="@font/velora_editorial" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                    <TextView android:id="@+id/txtProfilEmail" android:textSize="14sp" android:textColor="@color/velora_muted" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+            <Space android:layout_width="match_parent" android:layout_height="14dp" />
+            <TextView android:id="@+id/txtProfilPaket" android:textSize="16sp" android:textColor="@color/velora_primary" android:fontFamily="@font/velora_inter_bold" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView android:id="@+id/txtProfilDurum" android:textColor="@color/velora_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:layout_marginTop="10dp" android:layout_marginBottom="6dp" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kişisel bakım" android:textSize="22sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_inter_bold" android:lineSpacingExtra="2dp" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp" android:background="@drawable/velora_v2_card" android:layout_marginTop="0dp">
+            <Button android:id="@+id/btnCiltProfil" android:text="Cilt profilim" style="@style/Widget.Velora.V2.Row" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_face" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:drawableEnd="@drawable/velora_v2_chevron" android:drawablePadding="12dp" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/velora_line" android:layout_marginTop="2dp" android:layout_marginBottom="2dp" android:importantForAccessibility="no" />
+            <Button android:id="@+id/btnKisiselFiltreler" android:text="Kişisel içerik filtrelerim" style="@style/Widget.Velora.V2.Row" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_shield" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:drawableEnd="@drawable/velora_v2_chevron" android:drawablePadding="12dp" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/velora_line" android:layout_marginTop="2dp" android:layout_marginBottom="2dp" android:importantForAccessibility="no" />
+            <Button android:id="@+id/btnAnalizGecmisi" android:text="Analiz geçmişim" style="@style/Widget.Velora.V2.Row" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_chart" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:drawableEnd="@drawable/velora_v2_chevron" android:drawablePadding="12dp" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Üyelik" android:textSize="22sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_inter_bold" android:lineSpacingExtra="2dp" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp" android:background="@drawable/velora_v2_sand" android:layout_marginTop="0dp">
+            <Button android:id="@+id/btnUyelikYonet" android:text="Üyeliğimi yönet" style="@style/Widget.Velora.V2.Row" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_spark" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:drawableEnd="@drawable/velora_v2_chevron" android:drawablePadding="12dp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

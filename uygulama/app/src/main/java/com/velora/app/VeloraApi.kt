@@ -53,11 +53,12 @@ object VeloraApi {
     }
 
     fun ocrAnalizi(
-        context: Context, uri: Uri
+        context: Context, uri: Uri,
+        aiAktif: Boolean = false
     ): JSONObject {
 
         return fotografGonder(
-            context, uri, "/ocr"
+            context, uri, "/ocr", aiAktif
         )
     }
 
@@ -111,7 +112,8 @@ object VeloraApi {
         }
     }
     private fun fotografGonder(
-        context: Context, uri: Uri, endpoint: String
+        context: Context, uri: Uri, endpoint: String,
+        aiAktif: Boolean = false
     ): JSONObject {
 
         val boundary = UUID.randomUUID().toString()
@@ -137,6 +139,14 @@ object VeloraApi {
 
                 val baslik =
                     "--$boundary\r\n" + "Content-Disposition: form-data; " + "name=\"dosya\"; filename=\"fotograf\"\r\n" + "Content-Type: $mimeType\r\n\r\n"
+
+                if (endpoint == "/ocr") {
+                    val aiAlani =
+                        "--$boundary\r\n" +
+                        "Content-Disposition: form-data; name=\"ai_aktif\"\r\n\r\n" +
+                        "$aiAktif\r\n"
+                    cikti.write(aiAlani.toByteArray())
+                }
 
                 cikti.write(baslik.toByteArray())
 
@@ -242,7 +252,9 @@ object VeloraApi {
             baglanti.instanceFollowRedirects = false
             baglanti.requestMethod = metod
             baglanti.connectTimeout = 10000
-            baglanti.readTimeout = 30000
+            baglanti.readTimeout =
+                if (endpoint == "/bakim/ai/sohbet") 240000
+                else 30000
 
             if (yetkili) yetkilendir(baglanti)
 
@@ -272,6 +284,27 @@ object VeloraApi {
     }
 
 
+    fun bakimTakviminiGetir(
+        baslangic: String,
+        bitis: String
+    ): JSONArray =
+        jsonIstegi(
+            "/rutinler/takvim/kayitlar?baslangic=$baslangic&bitis=$bitis",
+            "GET"
+        ).getJSONArray("kayitlar")
+
+    fun bakimTamamlanmaKaydet(
+        rutinId: Int,
+        tarih: String,
+        tamamlandi: Boolean
+    ): JSONObject =
+        jsonIstegi(
+            "/rutinler/$rutinId/tamamlanma",
+            "PUT",
+            JSONObject()
+                .put("bakim_tarihi", tarih)
+                .put("tamamlandi", tamamlandi)
+        )
 
     fun rutinleriGetir(): JSONArray =
         jsonIstegi("/rutinler", "GET").getJSONArray("rutinler")
@@ -302,6 +335,20 @@ object VeloraApi {
 
     fun hatirlatmaSil(rutinId: Int, id: Int): JSONObject =
         jsonIstegi("/rutinler/$rutinId/hatirlatmalar/$id", "DELETE")
+
+    fun aiBakimSor(
+        mesaj: String,
+        profilPaylasimi: Boolean,
+        geminiAktif: Boolean = false
+    ): JSONObject = jsonIstegi(
+        if (geminiAktif) "/bakim/ai/sohbet"
+        else "/bakim/yerel/sohbet",
+        "POST",
+        JSONObject()
+            .put("mesaj", mesaj)
+            .put("ai_onayi", true)
+            .put("profil_paylasimi", profilPaylasimi)
+    )
 
     fun bakimOnerileriGetir(): JSONObject {
         return jsonIstegi("/bakim/oneriler", "GET")
@@ -442,8 +489,6 @@ object VeloraApi {
     }
 
 
-    // Urun koleksiyonu
-
     fun ciltKarsilastir(ilkId: Int, sonId: Int): JSONObject =
         jsonIstegi(
             "/cilt-gelisimi/karsilastir?ilk_id=$ilkId&son_id=$sonId",
@@ -468,8 +513,6 @@ object VeloraApi {
     fun urunSil(id: Int): JSONObject =
         jsonIstegi("/urunler/$id", "DELETE")
 
-
-    // Kisisel urun listeleri
 
     fun listeleriGetir(): JSONArray =
         jsonIstegi("/listeler", "GET")
@@ -523,8 +566,6 @@ object VeloraApi {
         )
 
 
-    // QR paylasim islemleri
-
     fun listePaylas(id: Int): JSONObject =
         jsonIstegi("/listeler/$id/paylas", "POST")
 
@@ -563,7 +604,6 @@ object VeloraApi {
             "POST"
         )
     }
-
 
 
     fun uyelikGetir(): JSONObject =

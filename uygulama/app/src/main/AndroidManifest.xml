@@ -1,128 +1,36 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-
-    <application
-        android:allowBackup="true"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.Velora">
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+    <application android:allowBackup="true" android:dataExtractionRules="@xml/data_extraction_rules" android:fullBackupContent="@xml/backup_rules" android:icon="@drawable/velora_app_icon" android:label="@string/app_name" android:roundIcon="@drawable/velora_app_icon" android:supportsRtl="true" android:theme="@style/Theme.Velora">
+        <activity android:name=".AcilisActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".CiltAnaliziActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".IcerikAnaliziActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".GirisActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".KayitActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".ProfilActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".CiltProfiliActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".FiltrelerActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".GecmisActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".BakimAsistaniActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".RutinlerActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".HatirlatmalarActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <receiver
-            android:name=".HatirlatmaReceiver"
-            android:exported="false" />
-
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/velora_camera_paths" />
-
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".CiltAnaliziActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".IcerikAnaliziActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".GirisActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".KayitActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ProfilActivity" android:exported="false" />
+        <activity android:name=".CiltProfiliActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".FiltrelerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".GecmisActivity" android:exported="false" />
+        <activity android:name=".BakimAsistaniActivity" android:exported="false" />
+        <activity android:name=".RutinlerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".HatirlatmalarActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <receiver android:name=".HatirlatmaReceiver" android:exported="false" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/velora_camera_paths" />
         </provider>
-
-
-        <activity
-            android:name=".UrunlerActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-
-        <activity
-            android:name=".UrunListeleriActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-
-        <activity
-            android:name=".PaylasilanListeActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".KoleksiyonActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".CiltGelisimiActivity"
-            android:exported="false" />
-        <activity
-            android:name=".UyelikActivity"
-            android:exported="false" />
-
+        <activity android:name=".UrunlerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".UrunListeleriActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".PaylasilanListeActivity" android:exported="false" />
+        <activity android:name=".KoleksiyonActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".CiltGelisimiActivity" android:exported="false" />
+        <activity android:name=".UyelikActivity" android:exported="false" />
     </application>
-
 </manifest>

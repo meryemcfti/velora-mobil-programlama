@@ -1,195 +1,54 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Ürün İçerik Analizi"
-            android:textSize="30sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Ürün içeriklerini kontrol edin."
-            android:textSize="18sp" />
-
-        <EditText
-            android:id="@+id/edtIcerikler"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:freezesText="true"
-            android:visibility="gone" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipIcerikler"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" />
-
-        <TextView
-            android:id="@+id/txtIcerikSayisi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Henüz içerik eklenmedi."
-            android:textSize="14sp" />
-
-        <AutoCompleteTextView
-            android:id="@+id/edtYeniIcerik"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="İçerik ara veya ekle"
-            android:inputType="text"
-            android:completionThreshold="1"
-            android:maxLength="255"
-            android:singleLine="true"
-            android:saveEnabled="false" />
-
-        <Button
-            android:id="@+id/btnIcerikEkle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="İçerik ekle" />
-
-        <Button
-            android:id="@+id/btnDuzenlemeIptal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Düzenlemeyi iptal et"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/txtInciDurum"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="13sp" />
-
-
-        <Button
-            android:id="@+id/btnBarkodOkut"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="QR / Barkod Okut"
-            android:layout_marginBottom="8dp" />
-
-        <Button
-            android:id="@+id/btnManuelBarkod"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Manuel Barkod Gir"
-            android:layout_marginBottom="12dp" />
-
-        <Button
-            android:id="@+id/btnIcerikGaleridenSec"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Galeriden Ürün Fotoğrafı Seç" />
-
-        <Button
-            android:id="@+id/btnIcerikKamera"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Kamera ile Ürün Fotoğrafı Çek" />
-
-        <ImageView
-            android:id="@+id/imgIcerik"
-            android:layout_width="match_parent"
-            android:layout_height="250dp"
-            android:layout_marginTop="16dp"
-            android:scaleType="fitCenter"
-            android:contentDescription="Seçilen ürün fotoğrafı"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/btnOcrBaslat"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Fotoğraftaki İçerikleri Oku"
-            android:enabled="false" />
-
-        <ProgressBar
-            android:id="@+id/progressIcerik"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginTop="16dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/txtOcrDurum"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textSize="16sp"
-            android:visibility="gone" />
-
-        <!-- Kişiselleştirilmiş filtreler -->
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Kişiselleştirilmiş filtreler"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Bu analize özel ek filtreleri virgülle ayırarak yazabilirsiniz."
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/edtKisiselFiltreler"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="Örn: Parfum, Salicylic Acid"
-            android:inputType="textMultiLine"
-            android:gravity="top|start"
-            android:minLines="2" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Hesabınıza kayıtlı filtreler otomatik uygulanır. Bu alan isteğe bağlıdır."
-            android:textSize="13sp" />
-
-        <!-- Kullanıcı doğrulaması -->
-
-        <CheckBox
-            android:id="@+id/chkIcerikOnay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="İçerik listesini kontrol ettim ve doğruladım."
-            android:checked="false" />
-
-        <Button
-            android:id="@+id/btnIcerikAnalizBaslat"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="İçerik Analizini Başlat"
-            android:enabled="false" />
-
+<?xml version='1.0' encoding='utf-8'?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/velora_canvas" android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/velora_v2_margin">
+        <Button android:id="@+id/btnAnalizGeri" android:layout_width="wrap_content" android:text="Geri" style="@style/Widget.Velora.Button.Quiet" android:layout_height="wrap_content" android:minHeight="48dp" app:icon="@drawable/velora_v2_back" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="İçerik analizi" android:textSize="@dimen/velora_page_title" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_editorial" android:lineSpacingExtra="2dp" android:layout_marginBottom="8dp" android:letterSpacing="-0.025" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ürün içeriğini tanı, kişisel filtrelerinle karşılaştır." android:textSize="14sp" android:textColor="@color/velora_muted" android:fontFamily="@font/velora_inter_regular" android:lineSpacingExtra="2dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:background="@drawable/velora_v2_sand" android:layout_marginTop="12dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:padding="0dp" android:layout_weight="1">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Barkod ile bul" android:textSize="23sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_inter_bold" android:lineSpacingExtra="2dp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ürünün barkodunu okut veya numarasını gir." android:textSize="14sp" android:textColor="@color/velora_muted" android:fontFamily="@font/velora_inter_regular" android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+                <ImageView android:layout_width="94dp" android:layout_height="108dp" android:src="@drawable/velora_product_photo" android:scaleType="centerCrop" android:background="@drawable/velora_v2_photo" android:clipToOutline="true" android:importantForAccessibility="no" />
+            </LinearLayout>
+            <Space android:layout_width="match_parent" android:layout_height="8dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <Button android:id="@+id/btnBarkodOkut" android:text="Barkodu okut" style="@style/Widget.Velora.Button" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_scan" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:layout_weight="1" android:layout_marginEnd="6dp" />
+                <Button android:id="@+id/btnManuelBarkod" android:text="Barkod gir" style="@style/Widget.Velora.V2.Tonal" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="52dp" android:layout_weight="1" android:layout_marginStart="6dp" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:background="@drawable/velora_v2_card" android:layout_marginTop="12dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Etiketten oku" android:textSize="23sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_inter_bold" android:lineSpacingExtra="2dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="İçerik listesinin okunaklı bir fotoğrafını kullan." android:textSize="14sp" android:textColor="@color/velora_muted" android:fontFamily="@font/velora_inter_regular" android:lineSpacingExtra="2dp" />
+            <Space android:layout_width="match_parent" android:layout_height="8dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <Button android:id="@+id/btnIcerikKamera" android:text="Kamera" style="@style/Widget.Velora.V2.Tonal" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_camera" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:layout_weight="1" android:layout_marginEnd="6dp" />
+                <Button android:id="@+id/btnIcerikGaleridenSec" android:text="Galeri" style="@style/Widget.Velora.V2.Tonal" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_gallery" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:layout_weight="1" android:layout_marginStart="6dp" />
+            </LinearLayout>
+            <ImageView android:id="@+id/imgIcerik" android:layout_height="@dimen/velora_v2_scan_height" android:layout_marginTop="12dp" android:scaleType="fitCenter" android:contentDescription="Seçilen ürün fotoğrafı" android:visibility="gone" android:background="@drawable/velora_hero_frame" android:clipToOutline="true" android:layout_width="match_parent" />
+            <Button android:id="@+id/btnOcrBaslat" android:text="İçerikleri oku" android:enabled="false" style="@style/Widget.Velora.Button.Outline" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_scan" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" />
+            <ProgressBar android:id="@+id/progressIcerik" android:layout_height="6dp" android:visibility="gone" style="?android:attr/progressBarStyleHorizontal" android:indeterminate="true" android:indeterminateTint="@color/velora_primary" android:layout_width="match_parent" />
+            <TextView android:id="@+id/txtOcrDurum" android:textSize="14sp" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/velora_muted" android:layout_marginTop="10dp" android:layout_marginBottom="6dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:background="@drawable/velora_v2_card" android:layout_marginTop="12dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="İçerik listesi" android:textSize="23sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_inter_bold" android:lineSpacingExtra="2dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Okunan içerikleri kontrol et, düzelt veya elle ekle." android:textSize="14sp" android:textColor="@color/velora_muted" android:fontFamily="@font/velora_inter_regular" android:lineSpacingExtra="2dp" />
+            <EditText android:id="@+id/edtIcerikler" android:freezesText="true" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/chipIcerikler" android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView android:id="@+id/txtIcerikSayisi" android:text="Henüz içerik eklenmedi." android:textSize="14sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/velora_muted" android:layout_marginTop="10dp" android:layout_marginBottom="6dp" />
+            <AutoCompleteTextView android:id="@+id/edtYeniIcerik" android:hint="İçerik ara veya ekle" android:inputType="text" android:completionThreshold="1" android:maxLength="255" android:singleLine="true" android:saveEnabled="false" android:background="@drawable/velora_v2_input" android:padding="15dp" android:textSize="16sp" android:textColor="@color/velora_ink" android:textColorHint="@color/velora_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="54dp" />
+            <Button android:id="@+id/btnIcerikEkle" android:text="İçerik ekle" style="@style/Widget.Velora.V2.Tonal" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_plus" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" />
+            <Button android:id="@+id/btnDuzenlemeIptal" android:text="Düzenlemeyi iptal et" android:visibility="gone" style="@style/Widget.Velora.Button.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
+            <TextView android:id="@+id/txtInciDurum" android:textSize="14sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/velora_muted" android:layout_marginTop="10dp" android:layout_marginBottom="6dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:background="@drawable/velora_v2_card" android:layout_marginTop="12dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kişisel filtreler" android:textSize="23sp" android:textColor="@color/velora_ink" android:fontFamily="@font/velora_inter_bold" android:lineSpacingExtra="2dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kaçınmak istediğin içerikleri yaz." android:textSize="14sp" android:textColor="@color/velora_muted" android:fontFamily="@font/velora_inter_regular" android:lineSpacingExtra="2dp" />
+            <Space android:layout_width="match_parent" android:layout_height="8dp" />
+            <EditText android:id="@+id/edtKisiselFiltreler" android:hint="Örn: Parfum, Salicylic Acid" android:inputType="textMultiLine" android:gravity="top|start" android:minLines="2" android:background="@drawable/velora_v2_input" android:padding="15dp" android:textSize="16sp" android:textColor="@color/velora_ink" android:textColorHint="@color/velora_muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="54dp" />
+        </LinearLayout>
+        <CheckBox android:id="@+id/chkIcerikOnay" android:text="İçerik listesini kontrol ettim ve doğruladım." android:checked="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:minHeight="48dp" android:textSize="14sp" />
+        <Button android:id="@+id/btnIcerikAnalizBaslat" android:text="İçerik analizini başlat" android:enabled="false" style="@style/Widget.Velora.Button" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_check" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" />
     </LinearLayout>
-
 </ScrollView>

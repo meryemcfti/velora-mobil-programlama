@@ -118,7 +118,7 @@ class UrunListeleriActivity : GuvenliActivity() {
         baslik: String,
         tikla: () -> Unit
     ) {
-        alan.addView(Button(this).apply {
+        alan.addView(veloraKartButonu(this).apply {
             text = baslik
             setOnClickListener {
                 if (!islemSuruyor) tikla()
@@ -168,7 +168,7 @@ class UrunListeleriActivity : GuvenliActivity() {
             })
 
             butonEkle(kart, "Listeden çıkar") {
-                AlertDialog.Builder(this)
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                     .setTitle("Ürünü listeden çıkar")
                     .setMessage(
                         "Ürün kendi koleksiyonunuzda kalacaktır."
@@ -203,7 +203,7 @@ class UrunListeleriActivity : GuvenliActivity() {
             }
 
             butonEkle(kart, "Paylaşımı kapat") {
-                AlertDialog.Builder(this)
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                     .setTitle("Paylaşımı kapat")
                     .setMessage(
                         "Daha önce gönderdiğiniz QR kodları " +
@@ -220,7 +220,7 @@ class UrunListeleriActivity : GuvenliActivity() {
 
         } else {
             butonEkle(kart, "QR ile paylaşımı aç") {
-                AlertDialog.Builder(this)
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                     .setTitle("Listeyi paylaş")
                     .setMessage(
                         "QR koduna sahip Velora kullanıcıları " +
@@ -252,7 +252,7 @@ class UrunListeleriActivity : GuvenliActivity() {
         }
 
         butonEkle(kart, "Listeyi sil") {
-            AlertDialog.Builder(this)
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle("Listeyi sil")
                 .setMessage(
                     "Liste ve paylaşım bağlantısı silinecek. " +
@@ -302,7 +302,7 @@ class UrunListeleriActivity : GuvenliActivity() {
                 "QR koduna sahip Velora kullanıcıları tarafından görülebilir."
         })
 
-        val dialog = AlertDialog.Builder(this)
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(
                 if (liste == null) "Yeni liste"
                 else "Listeyi düzenle"
@@ -380,7 +380,7 @@ class UrunListeleriActivity : GuvenliActivity() {
 
                     val secimler = BooleanArray(adaylar.size)
 
-                    val dialog = AlertDialog.Builder(this)
+                    val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                         .setTitle("Listeye ürün ekle")
                         .setMultiChoiceItems(adlar, secimler) { pencere, sira, secili ->
                             secimler[sira] = secili
@@ -445,7 +445,7 @@ class UrunListeleriActivity : GuvenliActivity() {
                     "Paylaşımı kapatarak kodu geçersiz kılabilirsin."
             })
 
-            AlertDialog.Builder(this)
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(liste.optString("liste_adi"))
                 .setView(alan)
                 .setNegativeButton("Kapat", null)

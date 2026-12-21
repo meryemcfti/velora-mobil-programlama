@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/acilisKok" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:fillViewport="true"
+    android:background="@color/velora_canvas" android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center_horizontal"
+        android:padding="16dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="velora." android:textSize="40sp" android:fontFamily="serif"
+            android:textColor="@color/velora_primary" android:includeFontPadding="false"
+            android:layout_marginBottom="24dp"/>
+        <com.velora.app.VeloraMozaikView android:layout_width="match_parent"
+            android:layout_height="@dimen/velora_intro_mosaic" android:layout_weight="1" android:importantForAccessibility="no"/>
+        <TextView android:id="@+id/txtAcilisBaslik" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minLines="1" android:gravity="center"
+            android:text="Cildini tanı."
+            android:fontFamily="@font/velora_editorial" android:textSize="34sp"
+            android:letterSpacing="-0.035" android:textColor="@color/velora_ink"
+            android:layout_marginTop="22dp"/>
+        <TextView android:id="@+id/txtAcilisAlt" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minLines="2" android:gravity="center"
+            android:text="Bakımına bilinçli bir başlangıç yap."
+            android:fontFamily="@font/velora_inter_regular" android:textSize="16sp"
+            android:textColor="@color/velora_muted" android:layout_marginTop="4dp"/>
+
+        <Button android:id="@+id/btnAcilisGec" style="@style/Widget.Velora.Button.Quiet"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="Devam et" android:layout_marginTop="16dp"/>
+    </LinearLayout>
+</ScrollView>

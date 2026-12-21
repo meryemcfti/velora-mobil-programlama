@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <dimen name="velora_margin">44dp</dimen>
+    <dimen name="velora_hero_height">405dp</dimen>
+    <dimen name="velora_hero_copy_width">310dp</dimen>
+    <dimen name="velora_hero_title">48sp</dimen>
+    <dimen name="velora_product_photo_size">205dp</dimen>
+    <dimen name="velora_home_logo">46sp</dimen>
+    <dimen name="velora_home_greeting">20sp</dimen>
+    <dimen name="velora_home_title">30sp</dimen>
+    <dimen name="velora_home_body">17sp</dimen>
+    <dimen name="velora_home_action">16sp</dimen>
+    <dimen name="velora_home_row">70dp</dimen>
+    <dimen name="velora_home_nav_height">76dp</dimen>
+    <dimen name="velora_home_nav_text">14sp</dimen>
+    <dimen name="velora_home_cta">58dp</dimen>
+</resources>

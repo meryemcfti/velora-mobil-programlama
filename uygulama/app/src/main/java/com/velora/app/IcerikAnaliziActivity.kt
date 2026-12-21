@@ -88,6 +88,10 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
         setContentView(R.layout.activity_icerik_analizi)
 
+        findViewById<android.widget.Button>(R.id.btnAnalizGeri)
+            .setOnClickListener { finish() }
+
+
         findViewById<android.widget.Button>(
             R.id.btnBarkodOkut
         ).setOnClickListener {
@@ -148,7 +152,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
         findViewById<Button>(R.id.btnOcrBaslat)
             .setOnClickListener {
-                ocrBaslat()
+                ocrYontemiSec()
             }
 
         val chkOnay =
@@ -248,6 +252,12 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                 isCheckable = false
                 isClickable = true
                 isCloseIconVisible = true
+                chipBackgroundColor = androidx.core.content.ContextCompat.getColorStateList(
+                    context, R.color.velora_v2_tonal_tint
+                )
+                setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.velora_primary))
+                chipStrokeWidth = 0f
+                chipMinHeight = dp(38).toFloat()
                 isEnabled = !islemDevamEdiyor()
 
                 setOnClickListener {
@@ -627,7 +637,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
         if (!sonuc.optBoolean("basarili", false)) {
 
-            AlertDialog.Builder(this)
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle("Analiz tamamlanamadı")
                 .setMessage(
                     sonuc.optString(
@@ -681,12 +691,8 @@ class IcerikAnaliziActivity : GuvenliActivity() {
         )
 
         sonucAlani.addView(
-            sonucMetni(
-                "Toplam içerik: $toplam\n" +
-                        "Tanınan içerik: $taninan\n" +
-                        "Tanınmayan içerik: $taninmayan",
-                16f
-            )
+            veloraOzet(this, "Toplam" to toplam.toString(),
+                "Tanınan" to taninan.toString(), "Tanınmayan" to taninmayan.toString())
         )
 
         sonucAlani.addView(
@@ -797,55 +803,45 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                         false
                     )
 
-                val ayirici = View(this).apply {
+                val icerikKarti = LinearLayout(this).apply { veloraKartDuzeni() }
+                sonucAlani.addView(icerikKarti)
 
-                    setBackgroundColor(
-                        android.graphics.Color.LTGRAY
-                    )
-
-                    layoutParams =
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            dp(1)
-                        )
-                }
-
-                sonucAlani.addView(ayirici)
-
-                sonucAlani.addView(
+                icerikKarti.addView(
                     sonucMetni(
-                        "${i + 1}. $ad",
+                        ad,
                         18f,
                         true
                     )
                 )
 
-                sonucAlani.addView(
+                icerikKarti.addView(
                     sonucMetni("INCI: $inci", 14f)
                 )
 
-                sonucAlani.addView(
-                    sonucMetni("Durum: $durum", 14f)
-                )
+                icerikKarti.addView(veloraBilgiSatiri(this, "Durum", durum))
 
-                sonucAlani.addView(
+                icerikKarti.addView(
                     sonucMetni("İşlev: $islev", 14f)
                 )
 
                 if (kisiselEslesme) {
 
-                    sonucAlani.addView(
+                    icerikKarti.addView(
                         sonucMetni(
                             "Dikkat: Kişisel filtrenizle eşleşiyor.",
                             14f,
                             true
-                        )
+                        ).apply {
+                            setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.velora_error))
+                            background = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.velora_v2_rose)
+                            setPadding(dp(10), dp(8), dp(10), dp(8))
+                        }
                     )
                 }
 
                 if (kaynak.startsWith("https://")) {
 
-                    val kaynakButonu = Button(this).apply {
+                    val kaynakButonu = veloraKartButonu(this).apply {
 
                         text = "İçerik kaynağını görüntüle"
 
@@ -854,7 +850,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                         }
                     }
 
-                    sonucAlani.addView(kaynakButonu)
+                    icerikKarti.addView(kaynakButonu)
                 }
             }
 
@@ -898,7 +894,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
             )
         )
 
-        AlertDialog.Builder(this)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("İçerik Analizi Sonuçları")
             .setView(scrollView)
             .setNeutralButton("Koleksiyonuma kaydet") { _, _ ->
@@ -931,10 +927,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
             if (kalin) {
 
-                setTypeface(
-                    typeface,
-                    android.graphics.Typeface.BOLD
-                )
+                typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.velora_inter_bold)
             }
         }
     }
@@ -1128,7 +1121,28 @@ class IcerikAnaliziActivity : GuvenliActivity() {
         }
     }
 
-    private fun ocrBaslat() {
+    private fun ocrYontemiSec() {
+        if (islemDevamEdiyor() || secilenUri == null) return
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("İçerik okuma yöntemi")
+            .setMessage(
+                "Yapay zekâ destekli okumada ürün fotoğrafı " +
+                "Google Gemini servisine gönderilir. " +
+                "Kişisel bilgi veya yüz içeren fotoğrafları göndermeyin. " +
+                "Velora INCI AI kendi yerel modelimizle OCR hatalarını düzeltir. Harici servise fotoğraf göndermez."
+            )
+            .setPositiveButton("Gemini ile oku") { _, _ ->
+                ocrBaslat(true)
+            }
+            .setNeutralButton("Velora INCI AI") { _, _ ->
+                ocrBaslat(false)
+            }
+            .setNegativeButton("İptal", null)
+            .show()
+    }
+
+    private fun ocrBaslat(aiAktif: Boolean = false) {
 
         val uri = secilenUri ?: return
 
@@ -1151,7 +1165,9 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
         txtDurum.visibility = View.VISIBLE
 
-        txtDurum.text = "Ürün içerikleri okunuyor..."
+        txtDurum.text = if (aiAktif)
+            "Velora AI ürün etiketini inceliyor..."
+        else "Velora INCI AI içerikleri inceliyor..."
 
         Thread {
 
@@ -1159,7 +1175,8 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
                 val sonuc = VeloraApi.ocrAnalizi(
                     applicationContext,
-                    uri
+                    uri,
+                    aiAktif
                 )
 
                 val metin =
@@ -1186,8 +1203,69 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                             )
 
                             txtDurum.text =
-                                "OCR güven skoru: $skor\n\n" +
+                                if (sonuc.optBoolean("ai_kullanildi")) {
+                                    "Velora AI • Gemini destekli okuma\n\n" +
+                                    sonuc.optString("marka", "") + " " +
+                                    sonuc.optString("urun_adi", "") +
+                                    "\n\n$uyari\n\n$bolgeUyarisi"
+                                } else {
+                                    val yedekMesaji = if (aiAktif)
+                                        "Gemini sonucu alınamadı. Yerel OCR kullanıldı.\n\n"
+                                    else ""
+                                    val modelMesaji =
+                                        if (sonuc.optBoolean("yerel_ai_kullanildi"))
+                                            "Velora INCI AI • Yerel model\n\n"
+                                        else "Klasik OCR\n\n"
+
+                                    yedekMesaji + modelMesaji +
+                                        "OCR güven skoru: $skor\n\n" +
                                         "$uyari\n\n$bolgeUyarisi"
+                                }
+
+                            val duzeltmeler =
+                                sonuc.optJSONArray("otomatik_duzeltmeler")
+
+                            if (duzeltmeler != null &&
+                                duzeltmeler.length() > 0) {
+
+                                val degisiklikler =
+                                    (0 until duzeltmeler.length()).mapNotNull {
+                                        duzeltmeler.optJSONObject(it)
+                                    }
+
+                                val aciklama =
+                                    degisiklikler.joinToString("\n\n") {
+                                        it.optString("orijinal") +
+                                            " → " + it.optString("sonuc")
+                                    }
+
+                                txtDurum.append(
+                                    "\n\n${degisiklikler.size} otomatik düzeltme yapıldı."
+                                )
+
+                                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                                    .setTitle("Velora INCI AI düzeltmeleri")
+                                    .setMessage(
+                                        aciklama +
+                                            "\n\nİçerikleri ürün ambalajından doğrulayın."
+                                    )
+                                    .setPositiveButton("Düzeltmeleri koru", null)
+                                    .setNegativeButton("Geri al") { _, _ ->
+                                        val eskiMetin = sonuc.optString(
+                                            "orijinal_ocr_metni", metin
+                                        )
+
+                                        duzenlemeyiBitir()
+                                        listeyiKaydet(
+                                            icerikleriAyir(eskiMetin)
+                                        )
+
+                                        txtDurum.text =
+                                            "Otomatik düzeltmeler geri alındı."
+                                    }
+                                    .setCancelable(false)
+                                    .show()
+                            }
 
                         } else {
 
@@ -1307,7 +1385,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
             )
         }
 
-        androidx.appcompat.app.AlertDialog.Builder(this)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Manuel Barkod Gir")
             .setView(giris)
             .setPositiveButton("Sorgula") { _, _ ->
@@ -1349,7 +1427,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
             } catch (e: Exception) {
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
-                        androidx.appcompat.app.AlertDialog.Builder(
+                        com.google.android.material.dialog.MaterialAlertDialogBuilder(
                             this
                         )
                             .setTitle("Barkod sorgulanamadi")
@@ -1392,7 +1470,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
         }
 
         if (mesaj.isNotEmpty()) {
-            androidx.appcompat.app.AlertDialog.Builder(this)
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle("Barkod sorgulama sonucu")
                 .setMessage(
                     "$mesaj\n\nKozmetik urununuzun icerik etiketini OCR ile okuyabilirsiniz."
@@ -1402,7 +1480,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
             return
         }
 
-        androidx.appcompat.app.AlertDialog.Builder(this)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(urun.ifBlank { "Urun bulundu" })
             .setMessage(
                 "Marka: $marka\n" +
@@ -1466,7 +1544,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
             addView(alan)
         }
 
-        val dialog = AlertDialog.Builder(this)
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Koleksiyonuma kaydet")
             .setView(kaydirma)
             .setNegativeButton("Vazgeç", null)
@@ -1536,7 +1614,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                             if (!isFinishing && !isDestroyed) {
                                 dialog.dismiss()
 
-                                AlertDialog.Builder(this)
+                                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                                     .setTitle("Ürün kaydedildi")
                                     .setMessage(
                                         "Ürün koleksiyonunuza eklendi."

@@ -1,9 +1,35 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Velora" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <style name="Base.Theme.Velora" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/velora_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/velora_sage</item>
+        <item name="colorOnPrimaryContainer">@color/velora_ink</item>
+        <item name="colorSecondary">@color/velora_muted</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/velora_champagne</item>
+        <item name="colorOnSecondaryContainer">@color/velora_ink</item>
+        <item name="colorSurface">@color/velora_surface</item>
+        <item name="colorOnSurface">@color/velora_ink</item>
+        <item name="colorSurfaceVariant">@color/velora_champagne</item>
+        <item name="colorOnSurfaceVariant">@color/velora_muted</item>
+        <item name="colorOutline">@color/velora_line</item>
+        <item name="colorError">@color/velora_error</item>
+        <item name="materialButtonStyle">@style/Widget.Velora.Button</item>
+        <item name="android:colorBackground">@color/velora_canvas</item>
+        <item name="android:windowBackground">@color/velora_canvas</item>
+        <item name="android:textColorPrimary">@color/velora_ink</item>
+        <item name="android:textColorSecondary">@color/velora_muted</item>
+        <item name="android:fontFamily">@font/velora_inter_regular</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:statusBarColor">@color/velora_canvas</item>
+        <item name="android:navigationBarColor">@color/velora_canvas</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Velora.Dialog</item>
+        <item name="android:editTextStyle">@style/Widget.Velora.V2.EditText</item>
+        <item name="editTextStyle">@style/Widget.Velora.V2.EditText</item>
+        <item name="colorControlActivated">@color/velora_primary</item>
     </style>
-
     <style name="Theme.Velora" parent="Base.Theme.Velora" />
 </resources>

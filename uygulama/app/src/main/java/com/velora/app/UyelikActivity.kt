@@ -158,7 +158,7 @@ class UyelikActivity : GuvenliActivity() {
             "Başarısız ödeme simülasyonu"
         )
 
-        AlertDialog.Builder(this)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Demo ödeme")
             .setItems(secenekler) { _, sira ->
                 val secim =
@@ -182,7 +182,7 @@ class UyelikActivity : GuvenliActivity() {
     }
 
     private fun iptalOnayi() {
-        AlertDialog.Builder(this)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Premium üyeliğini iptal et")
             .setMessage(
                 "Free pakete döneceksiniz. Mevcut ürünleriniz " +

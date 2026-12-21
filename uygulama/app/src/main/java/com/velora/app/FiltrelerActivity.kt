@@ -121,17 +121,21 @@ class FiltrelerActivity : GuvenliActivity() {
             val not = if (filtre.isNull("aciklama")) ""
                 else filtre.optString("aciklama")
 
-            liste.addView(TextView(this).apply {
-                text = if (not.isBlank()) ad else "$ad\\n$not"
-                textSize = 17f
-                setPadding(0, 20, 0, 8)
+            val kart = android.widget.LinearLayout(this).apply { veloraKartDuzeni() }
+            liste.addView(kart)
+            kart.addView(TextView(this).apply {
+                text = if (not.isBlank()) ad else "$ad\n$not"
+                textSize = 20f
+                veloraBaslik()
+                setPadding(0, 0, 0, 8)
             })
 
-            liste.addView(Button(this).apply {
+            kart.addView(veloraKartButonu(this).apply {
                 text = "Sil"
+                veloraTehlikeliEylem()
 
                 setOnClickListener {
-                    AlertDialog.Builder(this@FiltrelerActivity)
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(this@FiltrelerActivity)
                         .setTitle("Filtreyi sil")
                         .setMessage("$ad kaldırılsın mı?")
                         .setNegativeButton("Vazgeç", null)

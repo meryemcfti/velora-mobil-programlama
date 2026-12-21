@@ -21,6 +21,12 @@ abstract class GuvenliActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
         handler.removeCallbacks(oturumKontrolu)
         oturumKontrolu.run()
     }
