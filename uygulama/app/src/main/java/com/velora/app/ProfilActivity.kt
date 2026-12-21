@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.content.Intent
 import android.widget.Button
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 
 class ProfilActivity : GuvenliActivity() {
 
@@ -20,32 +19,43 @@ class ProfilActivity : GuvenliActivity() {
 
         findViewById<Button>(R.id.btnAnalizGecmisi)
             .setOnClickListener {
-                startActivity(
-                    Intent(this, GecmisActivity::class.java)
-                )
+                startActivity(Intent(this, GecmisActivity::class.java))
             }
 
         findViewById<Button>(R.id.btnKisiselFiltreler)
             .setOnClickListener {
-                startActivity(
-                    Intent(this, FiltrelerActivity::class.java)
-                )
+                startActivity(Intent(this, FiltrelerActivity::class.java))
             }
 
-        findViewById<Button>(R.id.btnCiltProfil).setOnClickListener {
-            startActivity(Intent(this, CiltProfiliActivity::class.java))
-        }
+        findViewById<Button>(R.id.btnCiltProfil)
+            .setOnClickListener {
+                startActivity(Intent(this, CiltProfiliActivity::class.java))
+            }
 
+        findViewById<Button>(R.id.btnUyelikYonet)
+            .setOnClickListener {
+                startActivity(Intent(this, UyelikActivity::class.java))
+            }
+
+        findViewById<Button>(R.id.btnProfilGeri)
+            .setOnClickListener { finish() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        if (!isFinishing && OturumYoneticisi.oturumVarMi()) {
+            profilYukle()
+        }
+    }
+
+    private fun profilYukle() {
         val ad = findViewById<TextView>(R.id.txtProfilAd)
         val email = findViewById<TextView>(R.id.txtProfilEmail)
         val paket = findViewById<TextView>(R.id.txtProfilPaket)
         val durum = findViewById<TextView>(R.id.txtProfilDurum)
 
         durum.text = "Profil yükleniyor..."
-
-        findViewById<Button>(R.id.btnProfilGeri).setOnClickListener {
-            finish()
-        }
 
         Thread {
             try {
@@ -56,9 +66,10 @@ class ProfilActivity : GuvenliActivity() {
                         ad.text = sonuc.optString("ad")
                         email.text = sonuc.optString("email")
 
-                        paket.text = if (
-                            sonuc.optString("paket") == "premium"
-                        ) "Premium üyelik" else "Free üyelik"
+                        paket.text =
+                            if (sonuc.optString("paket") == "premium")
+                                "Premium üyelik"
+                            else "Free üyelik"
 
                         durum.text = ""
                     }

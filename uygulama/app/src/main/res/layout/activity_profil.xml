@@ -70,5 +70,12 @@
             android:layout_height="wrap_content"
             android:text="Analiz geçmişim" />
 
+        <Button
+            android:id="@+id/btnUyelikYonet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Üyeliğimi yönet" />
+
     </LinearLayout>
 </ScrollView>

@@ -564,4 +564,19 @@ object VeloraApi {
         )
     }
 
+
+
+    fun uyelikGetir(): JSONObject =
+        jsonIstegi("/uyelik", "GET")
+
+    fun demoOdeme(sonuc: String): JSONObject =
+        jsonIstegi(
+            "/uyelik/demo-odeme",
+            "POST",
+            JSONObject().put("sonuc", sonuc)
+        )
+
+    fun premiumIptal(): JSONObject =
+        jsonIstegi("/uyelik/premium", "DELETE")
+
 }

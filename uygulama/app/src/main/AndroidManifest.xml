@@ -119,6 +119,10 @@
         <activity
             android:name=".CiltGelisimiActivity"
             android:exported="false" />
+        <activity
+            android:name=".UyelikActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
