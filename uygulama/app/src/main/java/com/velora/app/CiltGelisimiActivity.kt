@@ -16,6 +16,8 @@ import java.util.Locale
 import kotlin.math.abs
 
 class CiltGelisimiActivity : GuvenliActivity() {
+
+    private var veloraYukleniyor = false
     private lateinit var scroll: ScrollView
     private lateinit var first: Spinner
     private lateinit var last: Spinner
@@ -46,6 +48,12 @@ class CiltGelisimiActivity : GuvenliActivity() {
         }
         scroll.addView(body)
         setContentView(scroll)
+
+        veloraYenileme(
+            { busy || veloraYukleniyor },
+            { load() }
+        )
+
         body.addView(veloraKartButonu(this).apply {
             text = "‹  Geri"; gravity = Gravity.START or Gravity.CENTER_VERTICAL
             setOnClickListener { finish() }
@@ -137,15 +145,19 @@ class CiltGelisimiActivity : GuvenliActivity() {
         trendButton.isEnabled = !busy && loaded && records.isNotEmpty()
     }
     private fun load() {
+        if (veloraYukleniyor) return
+
         loaded = false
         status.text = "Analiz geçmişi yükleniyor…"
         week.durum("Analiz günleri yükleniyor…")
         buttons()
+        veloraYukleniyor = true
         Thread {
             try {
                 val data = VeloraApi.analizGecmisiGetir(true).nesneler()
                     .sortedByDescending { raporKayitAn(it)?.time ?: Long.MIN_VALUE }
                 runOnUiThread {
+                    veloraYukleniyor = false
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     records = data
                     loaded = true
@@ -160,6 +172,7 @@ class CiltGelisimiActivity : GuvenliActivity() {
                 }
             } catch(e: Exception) {
                 runOnUiThread {
+                    veloraYukleniyor = false
                     if (!isFinishing && !isDestroyed) {
                         status.text = HataYoneticisi.mesaj(e)
                         week.durum("Takvim yüklenemedi.")

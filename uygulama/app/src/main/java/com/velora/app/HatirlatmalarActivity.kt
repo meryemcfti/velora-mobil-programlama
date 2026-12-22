@@ -26,6 +26,12 @@ class HatirlatmalarActivity : GuvenliActivity() {
 
         setContentView(R.layout.activity_hatirlatmalar)
 
+        veloraYenileme(
+            { mesgul },
+            { islem {} }
+        )
+
+
         if (android.os.Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(
                 android.Manifest.permission.POST_NOTIFICATIONS

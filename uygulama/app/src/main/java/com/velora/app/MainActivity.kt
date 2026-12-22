@@ -13,6 +13,8 @@ import android.util.Log
 import android.widget.Toast
 
 class MainActivity : GuvenliActivity() {
+
+    private var veloraYukleniyor = false
     private var haftaIstek = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,6 +27,12 @@ class MainActivity : GuvenliActivity() {
 
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+
+        veloraYenileme(
+            { veloraYukleniyor },
+            { bakimTakviminiYukle() }
+        )
+
         androidx.core.view.WindowCompat.getInsetsController(
             window, window.decorView
         ).apply {
@@ -64,16 +72,6 @@ class MainActivity : GuvenliActivity() {
             startActivity(Intent(this, ProfilActivity::class.java))
         }
 
-        findViewById<Button>(R.id.btnCikis).setOnClickListener {
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle("Çıkış yap")
-                .setMessage("Oturumunuzu kapatmak istiyor musunuz?")
-                .setNegativeButton("Vazgeç", null)
-                .setPositiveButton("Çıkış yap") { _, _ ->
-                    giriseDon()
-                }
-                .show()
-        }
 
         Thread {
             try {
@@ -124,11 +122,14 @@ class MainActivity : GuvenliActivity() {
     }
 
     private fun bakimTakviminiYukle() {
+        if (veloraYukleniyor) return
+
         if (!OturumYoneticisi.oturumVarMi() || isFinishing) return
         val hafta = findViewById<VeloraHaftaView>(R.id.anaHafta) ?: return
         val istek = ++haftaIstek
         val gunler = hafta.bakimHaftasi()
         hafta.bakimDurum("Bakım kayıtların yükleniyor…")
+        veloraYukleniyor = true
         Thread {
             try {
                 val rutinler = VeloraApi.rutinleriGetir()
@@ -150,6 +151,7 @@ class MainActivity : GuvenliActivity() {
                     }
                 }
                 runOnUiThread {
+                    veloraYukleniyor = false
                     if (isFinishing || isDestroyed || istek != haftaIstek || !OturumYoneticisi.oturumVarMi()) return@runOnUiThread
                     hafta.bakimAta(gunDurumlari) { gun ->
                         startActivity(Intent(this, RutinlerActivity::class.java).putExtra("secili_gun", gun))
@@ -157,6 +159,7 @@ class MainActivity : GuvenliActivity() {
                 }
             } catch (e: Exception) {
                 runOnUiThread {
+                    veloraYukleniyor = false
                     if (!isFinishing && !isDestroyed && istek == haftaIstek) {
                         hafta.bakimDurum("Kayıtlar yüklenemedi. Dokunup tekrar dene.") { bakimTakviminiYukle() }
                     }
@@ -165,13 +168,5 @@ class MainActivity : GuvenliActivity() {
         }.start()
     }
 
-    private fun giriseDon() {
-        OturumYoneticisi.oturumKapat()
-        HatirlatmaYoneticisi.tumunuIptal(applicationContext)
-        val intent = Intent(this, GirisActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-            Intent.FLAG_ACTIVITY_CLEAR_TASK
-        startActivity(intent)
-        finish()
-    }
+
 }

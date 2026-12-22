@@ -44,6 +44,15 @@ class RutinlerActivity : GuvenliActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_rutinler)
 
+        veloraYenileme(
+            { mesgul },
+            { listele() }
+        )
+
+        findViewById<android.view.View>(R.id.btnRutinYenile)
+            .visibility = android.view.View.GONE
+
+
         alan = findViewById(R.id.rutinListesi)
         durum = findViewById(R.id.txtRutinDurum)
 

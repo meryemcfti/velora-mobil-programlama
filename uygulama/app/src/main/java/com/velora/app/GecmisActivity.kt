@@ -9,6 +9,8 @@ import org.json.JSONObject
 
 class GecmisActivity : GuvenliActivity() {
 
+    private var veloraCiltSecili = true
+
     private lateinit var liste: LinearLayout
     private lateinit var durum: TextView
     private lateinit var ciltButon: Button
@@ -23,6 +25,12 @@ class GecmisActivity : GuvenliActivity() {
         }
 
         setContentView(R.layout.activity_gecmis)
+
+        veloraYenileme(
+            { !ciltButon.isEnabled },
+            { gecmisiYukle(veloraCiltSecili) }
+        )
+
 
         liste = findViewById(R.id.gecmisListesi)
         durum = findViewById(R.id.txtGecmisDurum)
@@ -51,6 +59,8 @@ class GecmisActivity : GuvenliActivity() {
     }
 
     private fun gecmisiYukle(cilt: Boolean) {
+        if (!ciltButon.isEnabled) return
+        veloraCiltSecili = cilt
 
         ciltButon.isEnabled = false
         kozmetikButon.isEnabled = false

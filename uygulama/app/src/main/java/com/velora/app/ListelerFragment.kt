@@ -17,6 +17,47 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
     private var islemSuruyor = false
     private var gorunumSurumu = 0
 
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: android.view.ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val icerik = inflater.inflate(
+            R.layout.activity_urun_listeleri, container, false
+        )
+
+        return androidx.swiperefreshlayout.widget.SwipeRefreshLayout(
+            requireContext()
+        ).apply {
+            setColorSchemeColors(
+                android.graphics.Color.parseColor("#526D5B")
+            )
+            setProgressBackgroundColorSchemeColor(
+                android.graphics.Color.parseColor("#FAF8F3")
+            )
+            addView(
+                icerik,
+                android.view.ViewGroup.LayoutParams(-1, -1)
+            )
+            setOnChildScrollUpCallback { _, _ ->
+                icerik.canScrollVertically(-1) || islemSuruyor
+            }
+            setOnRefreshListener {
+                if (islemSuruyor || !isAdded ||
+                    !OturumYoneticisi.oturumVarMi()) {
+                    isRefreshing = false
+                } else {
+                    listeleriYukle()
+                }
+            }
+        }
+    }
+
+    private fun yenilemeBitir() {
+        (view as? androidx.swiperefreshlayout.widget.SwipeRefreshLayout)
+            ?.isRefreshing = false
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         gorunumSurumu++
@@ -33,7 +74,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
             }
 
         view.findViewById<Button>(R.id.btnListeYenile)
-            .setOnClickListener { listeleriYukle() }
+            .visibility = View.GONE
 
         view.findViewById<Button>(R.id.btnListeGeri)
             .visibility = View.GONE
@@ -47,6 +88,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
     }
 
     override fun onDestroyView() {
+        yenilemeBitir()
         gorunumSurumu++
         islemSuruyor = false
         super.onDestroyView()
@@ -79,6 +121,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
                 activity?.runOnUiThread {
                     if (istekSurumu == gorunumSurumu && isAdded && view != null && activity?.isFinishing == false) {
                         islemSuruyor = false
+                        yenilemeBitir()
                         progress.visibility = View.GONE
                         durum.text = ""
                         tamamlandi(sonuc)
@@ -88,6 +131,7 @@ class ListelerFragment : Fragment(R.layout.activity_urun_listeleri) {
                 activity?.runOnUiThread {
                     if (istekSurumu == gorunumSurumu && isAdded && view != null && activity?.isFinishing == false) {
                         islemSuruyor = false
+                        yenilemeBitir()
                         progress.visibility = View.GONE
 
                         durum.text = if (e is VeloraHata)

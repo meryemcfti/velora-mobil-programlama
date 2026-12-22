@@ -33,6 +33,15 @@ class UyelikActivity : GuvenliActivity() {
 
         setContentView(R.layout.activity_uyelik)
 
+        veloraYenileme(
+            { yukleniyor },
+            { uyelikYukle() }
+        )
+
+        findViewById<android.view.View>(R.id.btnUyelikYenile)
+            .visibility = android.view.View.GONE
+
+
         paket = findViewById(R.id.txtUyelikPaket)
         detay = findViewById(R.id.txtUyelikDetay)
         demoBilgi = findViewById(R.id.txtDemoBilgi)

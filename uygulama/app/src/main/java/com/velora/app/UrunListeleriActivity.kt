@@ -18,6 +18,15 @@ class UrunListeleriActivity : GuvenliActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_urun_listeleri)
 
+        veloraYenileme(
+            { islemSuruyor },
+            { listeleriYukle() }
+        )
+
+        findViewById<android.view.View>(R.id.btnListeYenile)
+            .visibility = android.view.View.GONE
+
+
         kartlar = findViewById(R.id.listeKartlari)
         durum = findViewById(R.id.txtListeDurum)
         progress = findViewById(R.id.progressListeler)

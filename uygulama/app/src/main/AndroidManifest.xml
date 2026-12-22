@@ -20,6 +20,9 @@
         <activity android:name=".FiltrelerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".GecmisActivity" android:exported="false" />
         <activity android:name=".BakimAsistaniActivity" android:exported="false" />
+        <activity android:name=".VeloraSohbetActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".RutinlerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".HatirlatmalarActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <receiver android:name=".HatirlatmaReceiver" android:exported="false" />

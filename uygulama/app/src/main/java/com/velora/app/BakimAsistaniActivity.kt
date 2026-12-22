@@ -16,19 +16,21 @@ class BakimAsistaniActivity : GuvenliActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bakim_asistani)
 
+        veloraYenileme(
+            { !yenile.isEnabled },
+            { onerileriGetir() }
+        )
+
+        findViewById<android.view.View>(R.id.btnBakimYenile)
+            .visibility = android.view.View.GONE
+
+
         durum = findViewById(R.id.txtBakimDurum)
         sonucAlani = findViewById(R.id.bakimSonucAlani)
         yenile = findViewById(R.id.btnBakimYenile)
 
         yenile.setOnClickListener { onerileriGetir() }
 
-        val aiButon = veloraKartButonu(this).apply {
-            text = "✦ Velora AI'a sor"
-            setOnClickListener { aiSohbetAc() }
-        }
-
-        val ustAlan = yenile.parent as android.view.ViewGroup
-        ustAlan.addView(aiButon, ustAlan.indexOfChild(yenile) + 1)
 
         findViewById<Button>(R.id.btnBakimProfil)
             .setOnClickListener {
@@ -49,132 +51,6 @@ class BakimAsistaniActivity : GuvenliActivity() {
         if (OturumYoneticisi.oturumVarMi()) {
             onerileriGetir()
         }
-    }
-
-    private fun aiSohbetAc() {
-        val bosluk = (16 * resources.displayMetrics.density).toInt()
-
-        val alan = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(bosluk, bosluk, bosluk, bosluk)
-        }
-
-        alan.addView(TextView(this).apply {
-            text = "Bakım sorularınızı Velora Care modelimize sorun. İsterseniz Google Gemini desteğini seçebilirsiniz."
-            textSize = 14f
-        })
-
-        val gemini = CheckBox(this).apply {
-            text = "Google Gemini kullan (mesaj harici servise gönderilir)"
-            isChecked = false
-        }
-        alan.addView(gemini)
-
-        val profil = CheckBox(this).apply {
-            text = "Cilt profilimi ve filtrelerimi yanıtta kullan"
-            isChecked = false
-        }
-        alan.addView(profil)
-
-        val soru = EditText(this).apply {
-            hint = "Cildim için nasıl bir rutin oluşturabilirim?"
-            minLines = 2
-            filters = arrayOf(
-                android.text.InputFilter.LengthFilter(1500)
-            )
-        }
-        alan.addView(soru)
-
-        val gonder = veloraKartButonu(this).apply {
-            text = "Yapay zekâya gönder"
-        }
-        alan.addView(gonder)
-
-        val ilerleme = ProgressBar(this).apply {
-            visibility = android.view.View.GONE
-        }
-        alan.addView(ilerleme)
-
-        val cevap = TextView(this).apply {
-            textSize = 16f
-            setLineSpacing(4f, 1.1f)
-            setTextIsSelectable(true)
-        }
-        alan.addView(cevap)
-
-        val kaydirma = ScrollView(this).apply {
-            addView(alan)
-        }
-
-        val dialog =
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle("✦ Velora AI")
-                .setView(kaydirma)
-                .setNegativeButton("Kapat", null)
-                .create()
-
-        gonder.setOnClickListener {
-            val mesaj = soru.text.toString().trim()
-            if (mesaj.isBlank()) {
-                soru.error = "Bir soru yazın."
-                return@setOnClickListener
-            }
-
-            val profilOnayi = profil.isChecked
-            val geminiAktif = gemini.isChecked
-            gemini.isEnabled = false
-
-            gonder.isEnabled = false
-            soru.isEnabled = false
-            profil.isEnabled = false
-            ilerleme.visibility = android.view.View.VISIBLE
-            cevap.text = "Velora AI yanıt hazırlıyor..."
-
-            Thread {
-                try {
-                    val sonuc = VeloraApi.aiBakimSor(
-                        mesaj, profilOnayi, geminiAktif
-                    )
-
-                    runOnUiThread {
-                        if (!isFinishing && !isDestroyed &&
-                            dialog.isShowing &&
-                            OturumYoneticisi.oturumVarMi()) {
-
-                            cevap.text =
-                                (if (geminiAktif) "Google Gemini"
-                                else "Velora Care • Yerel NLP") +
-                                "\n\n" +
-                                sonuc.optString("cevap")
-                                    .replace("**", "") +
-                                "\n\n" +
-                                "Yapay zekâ önerisidir; tıbbi teşhis değildir."
-                        }
-                    }
-                } catch (e: Exception) {
-                    runOnUiThread {
-                        if (!isFinishing && !isDestroyed &&
-                            dialog.isShowing) {
-                            cevap.text =
-                                "Yanıt alınamadı. Temel bakım önerilerini kullanabilir veya tekrar deneyebilirsiniz."
-                        }
-                    }
-                } finally {
-                    runOnUiThread {
-                        if (!isFinishing && !isDestroyed &&
-                            dialog.isShowing) {
-                            gonder.isEnabled = true
-                            soru.isEnabled = true
-                            profil.isEnabled = true
-                            gemini.isEnabled = true
-                            ilerleme.visibility = android.view.View.GONE
-                        }
-                    }
-                }
-            }.start()
-        }
-
-        dialog.show()
     }
 
     private fun bolumEkle(baslik: String, metin: String) {

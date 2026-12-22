@@ -19,6 +19,15 @@ class UrunlerActivity : GuvenliActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_urunler)
 
+        veloraYenileme(
+            { islemSuruyor },
+            { urunleriYukle() }
+        )
+
+        findViewById<android.view.View>(R.id.btnUrunYenile)
+            .visibility = android.view.View.GONE
+
+
         kartlar = findViewById(R.id.urunKartlari)
         durum = findViewById(R.id.txtUrunDurum)
         kapasite = findViewById(R.id.txtUrunKapasitesi)

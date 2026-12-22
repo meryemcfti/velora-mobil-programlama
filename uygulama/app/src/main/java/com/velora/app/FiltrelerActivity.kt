@@ -24,6 +24,12 @@ class FiltrelerActivity : GuvenliActivity() {
 
         setContentView(R.layout.activity_filtreler)
 
+        veloraYenileme(
+            { !ekle.isEnabled },
+            { islemYap("") }
+        )
+
+
         liste = findViewById(R.id.filtreListesi)
         durum = findViewById(R.id.txtFiltreDurum)
         ekle = findViewById(R.id.btnFiltreEkle)
@@ -55,6 +61,7 @@ class FiltrelerActivity : GuvenliActivity() {
         temizle: Boolean = false,
         islem: () -> Unit = {}
     ) {
+        if (!ekle.isEnabled) return
         ekle.isEnabled = false
         icerik.isEnabled = false
         aciklama.isEnabled = false
