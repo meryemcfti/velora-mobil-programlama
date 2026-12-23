@@ -131,7 +131,7 @@ class VeloraHaftaView @JvmOverloads constructor(
             val next = (week.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 7) }
             if (!next.after(monday(Date()))) { week = next; drawWeek() }
         }.apply { isEnabled = week.before(monday(Date())); alpha = if (isEnabled) 1f else .35f }, LayoutParams(context.veloraDp(48), -2))
-        addView(header)
+        if (!bakimModu || navigate) addView(header)
         val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
         val days = listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
         val today = gunAnahtari(Date())
