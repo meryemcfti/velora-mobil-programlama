@@ -48,6 +48,8 @@ class IcerikAnaliziActivity : GuvenliActivity() {
     private var ocrDevamEdiyor = false
     private var analizDevamEdiyor = false
 
+    private val tarama by lazy { VeloraTarama(this) }
+
     private val inciHandler = Handler(Looper.getMainLooper())
     private val inciExecutor = Executors.newSingleThreadExecutor()
     private var aramaGorevi: Runnable? = null
@@ -516,6 +518,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
     }
 
     override fun onDestroy() {
+        tarama.kapat()
         inciHandler.removeCallbacksAndMessages(null)
         inciExecutor.shutdownNow()
         super.onDestroy()
@@ -578,6 +581,9 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
         islemArayuzunuGuncelle()
 
+        tarama.baslat(VeloraTarama.Mod.ICERIK)
+        val istekTokeni = OturumYoneticisi.tokenGetir()
+
         Thread {
 
             try {
@@ -589,12 +595,19 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                 )
 
                 runOnUiThread {
-
                     if (!isFinishing && !isDestroyed) {
+                        tarama.tamamla(sonuc.optBoolean("basarili", false)) {
+                            analizDevamEdiyor = false
+                            islemArayuzunuGuncelle()
+
+                            if (istekTokeni != null &&
+                                istekTokeni == OturumYoneticisi.tokenGetir()) {
                         analizSonucunuGoster(
                             sonuc,
                             filtreler
                         )
+                            }
+                        }
                     }
                 }
 
@@ -605,28 +618,24 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                 runOnUiThread {
 
                     if (!isFinishing && !isDestroyed) {
+                        tarama.tamamla(false) {
+                            analizDevamEdiyor = false
+                            islemArayuzunuGuncelle()
+
+                            if (istekTokeni != null &&
+                                istekTokeni == OturumYoneticisi.tokenGetir()) {
 
                         Toast.makeText(
                             this,
                             "Analiz başarısız: ${HataYoneticisi.mesaj(e)}",
                             Toast.LENGTH_LONG
                         ).show()
+                            }
+                        }
                     }
                 }
 
-            } finally {
-
-                runOnUiThread {
-
-                    if (!isFinishing && !isDestroyed) {
-
-                        analizDevamEdiyor = false
-
-                        islemArayuzunuGuncelle()
-                    }
-                }
             }
-
         }.start()
     }
 
@@ -1169,6 +1178,9 @@ class IcerikAnaliziActivity : GuvenliActivity() {
             "Velora AI ürün etiketini inceliyor..."
         else "Velora INCI AI içerikleri inceliyor..."
 
+        tarama.baslat(VeloraTarama.Mod.OCR, findViewById<ImageView>(R.id.imgIcerik))
+        val istekTokeni = OturumYoneticisi.tokenGetir()
+
         Thread {
 
             try {
@@ -1182,8 +1194,8 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                 val metin =
                     sonuc.optString("metin", "")
 
-                val skor =
-                    sonuc.optDouble("ocr_skoru", 0.0)
+                val karar = VeloraOcrDogrulama.degerlendir(sonuc)
+                val skor = karar.skor ?: 0.0
 
                 val uyari =
                     sonuc.optString("guven_uyarisi", "")
@@ -1192,9 +1204,17 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                     sonuc.optString("bolge_uyarisi", "")
 
                 runOnUiThread {
-
                     if (!isFinishing && !isDestroyed) {
+                        tarama.tamamla(
+                            karar.durum != VeloraOcrDogrulama.Durum.GECERSIZ
+                        ) {
+                            ocrDevamEdiyor = false
+                            islemArayuzunuGuncelle()
 
+                            if (istekTokeni != null &&
+                                istekTokeni == OturumYoneticisi.tokenGetir()) {
+
+                        fun icerikleriAktar() {
                         if (metin.isNotBlank()) {
 
                             edtIcerikler.setText(
@@ -1272,6 +1292,52 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                             txtDurum.text =
                                 "İçerik okunamadı. Yeni bir fotoğraf deneyin."
                         }
+                        }
+
+                        when (karar.durum) {
+                            VeloraOcrDogrulama.Durum.GUVENILIR -> {
+                                icerikleriAktar()
+                            }
+
+                            VeloraOcrDogrulama.Durum.SUPHELI -> {
+                                txtDurum.text = karar.mesaj
+
+                                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                                    .setTitle("İçerikleri doğrulayın")
+                                    .setMessage(
+                                        karar.mesaj +
+                                        "\n\nOkunan metin:\n\n" +
+                                        metin.take(2000) +
+                                        "\n\nYalnızca ürün ambalajıyla eşleşiyorsa aktarın."
+                                    )
+                                    .setPositiveButton("İçerikleri aktar") { _, _ ->
+                                        if (!isFinishing && !isDestroyed &&
+                                            !islemDevamEdiyor() &&
+                                            istekTokeni == OturumYoneticisi.tokenGetir()) {
+                                            icerikleriAktar()
+                                        }
+                                    }
+                                    .setNegativeButton("Aktarma", null)
+                                    .show()
+                            }
+
+                            VeloraOcrDogrulama.Durum.GECERSIZ -> {
+                                txtDurum.text =
+                                    karar.mesaj +
+                                    "\n\nÜrünün içindekiler bölümünü yeniden fotoğraflayın."
+
+                                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                                    .setTitle("İçerik listesi doğrulanamadı")
+                                    .setMessage(
+                                        "Ürünün içindekiler bölümünü net ve yeterli ışık altında yeniden fotoğraflayın." +
+                                        "\n\nDilerseniz içerikleri manuel olarak ekleyebilirsiniz."
+                                    )
+                                    .setPositiveButton("Tamam", null)
+                                    .show()
+                            }
+                        }
+                            }
+                        }
                     }
                 }
 
@@ -1282,25 +1348,21 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                 runOnUiThread {
 
                     if (!isFinishing && !isDestroyed) {
+                        tarama.tamamla(false) {
+                            ocrDevamEdiyor = false
+                            islemArayuzunuGuncelle()
+
+                            if (istekTokeni != null &&
+                                istekTokeni == OturumYoneticisi.tokenGetir()) {
 
                         txtDurum.text =
                             "OCR işlemi başarısız: ${HataYoneticisi.mesaj(e)}"
+                            }
+                        }
                     }
                 }
 
-            } finally {
-
-                runOnUiThread {
-
-                    if (!isFinishing && !isDestroyed) {
-
-                        ocrDevamEdiyor = false
-
-                        islemArayuzunuGuncelle()
-                    }
-                }
             }
-
         }.start()
     }
 

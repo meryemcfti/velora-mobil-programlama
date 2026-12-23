@@ -29,6 +29,8 @@ class CiltAnaliziActivity : GuvenliActivity() {
 
     private var analizDevamEdiyor = false
 
+    private val tarama by lazy { VeloraTarama(this) }
+
     private val galeriSecici = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri ->
@@ -245,9 +247,23 @@ class CiltAnaliziActivity : GuvenliActivity() {
         progress.visibility = View.VISIBLE
         txtSonuc.visibility = View.GONE
 
+        tarama.baslat(
+            VeloraTarama.Mod.CILT,
+            findViewById<ImageView>(R.id.imgCilt)
+        )
+
+        val istekTokeni = OturumYoneticisi.tokenGetir()
+
+        fun arayuzuAc() {
+            analizDevamEdiyor = false
+            progress.visibility = View.GONE
+            btnAnaliz.isEnabled = true
+            btnGaleri.isEnabled = true
+            btnKamera.isEnabled = true
+        }
+
         Thread {
             try {
-
                 val sonuc = VeloraApi.ciltAnalizi(
                     applicationContext,
                     uri
@@ -255,39 +271,45 @@ class CiltAnaliziActivity : GuvenliActivity() {
 
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
-                        ciltSonucunuGoster(sonuc)
-                        txtSonuc.visibility = View.VISIBLE
+                        tarama.tamamla(
+                            sonuc.optBoolean("basarili", false) &&
+                                sonuc.optJSONObject("gorunum") != null
+                        ) {
+                            arayuzuAc()
+
+                            if (istekTokeni != null &&
+                                istekTokeni == OturumYoneticisi.tokenGetir()) {
+                                ciltSonucunuGoster(sonuc)
+                                txtSonuc.visibility = View.VISIBLE
+                            }
+                        }
                     }
                 }
-
             } catch (e: Exception) {
-
                 Log.e("Velora", "Cilt analizi hatasi", e)
 
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
-                        txtSonuc.text = "Analiz gerçekleştirilemedi."
-                        txtSonuc.visibility = View.VISIBLE
-                    }
-                }
+                        tarama.tamamla(false) {
+                            arayuzuAc()
 
-            } finally {
-
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        analizDevamEdiyor = false
-
-                        progress.visibility = View.GONE
-
-                        btnAnaliz.isEnabled = true
-                        btnGaleri.isEnabled = true
-                        btnKamera.isEnabled = true
+                            if (istekTokeni != null &&
+                                istekTokeni == OturumYoneticisi.tokenGetir()) {
+                                txtSonuc.text = "Analiz gerçekleştirilemedi."
+                                txtSonuc.visibility = View.VISIBLE
+                            }
+                        }
                     }
                 }
             }
         }.start()
     }
 
+
+    override fun onDestroy() {
+        tarama.kapat()
+        super.onDestroy()
+    }
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("kameraUri", kameraUri?.toString())
