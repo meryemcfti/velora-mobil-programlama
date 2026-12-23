@@ -17,6 +17,32 @@ class MainActivity : GuvenliActivity() {
     private var veloraYukleniyor = false
     private var haftaIstek = 0
 
+    private var miniSohbetAcik = false
+    private val miniSohbet by lazy {
+        VeloraMiniSohbet(this)
+    }
+    private var anaEkranAktif = false
+
+    private val oneriler by lazy {
+        VeloraOneriBalonu(this) { konu -> miniSohbetAc(konu) }
+    }
+
+    fun miniSohbetAc(konu: String = "") {
+        if (!anaEkranAktif || miniSohbetAcik ||
+            !OturumYoneticisi.oturumVarMi()) return
+
+        miniSohbetAcik = true
+        oneriler.durdur()
+
+        miniSohbet.ac(konu) {
+            miniSohbetAcik = false
+            if (anaEkranAktif && !isFinishing &&
+                !isDestroyed) {
+                oneriler.baslat()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!OturumYoneticisi.oturumVarMi()) {
@@ -118,7 +144,27 @@ class MainActivity : GuvenliActivity() {
 
     override fun onResume() {
         super.onResume()
+        anaEkranAktif = true
         bakimTakviminiYukle()
+
+        if (!miniSohbetAcik &&
+            OturumYoneticisi.oturumVarMi()) {
+            oneriler.baslat()
+        }
+    }
+
+    override fun onPause() {
+        anaEkranAktif = false
+        oneriler.durdur()
+        miniSohbet.kapat()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        anaEkranAktif = false
+        oneriler.durdur()
+        miniSohbet.kapat()
+        super.onDestroy()
     }
 
     private fun bakimTakviminiYukle() {

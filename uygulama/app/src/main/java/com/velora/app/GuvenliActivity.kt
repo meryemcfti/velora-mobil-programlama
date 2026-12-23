@@ -45,6 +45,10 @@ abstract class GuvenliActivity : AppCompatActivity() {
             elevation = dp(10).toFloat()
             setOnClickListener {
                 if (OturumYoneticisi.oturumVarMi()) {
+                    if (this@GuvenliActivity is MainActivity) {
+                        this@GuvenliActivity.miniSohbetAc()
+                        return@setOnClickListener
+                    }
                     startActivity(
                         Intent(
                             this@GuvenliActivity,
