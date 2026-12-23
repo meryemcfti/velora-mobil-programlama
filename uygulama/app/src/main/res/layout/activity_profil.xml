@@ -28,6 +28,40 @@
             <Button android:id="@+id/btnUyelikYonet" android:text="Üyeliğimi yönet" style="@style/Widget.Velora.V2.Row" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" app:icon="@drawable/velora_v2_spark" app:iconGravity="start" app:iconPadding="10dp" app:iconSize="20dp" android:drawableEnd="@drawable/velora_v2_chevron" android:drawablePadding="12dp" />
         </LinearLayout>
 
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Yardım ve destek"
+            android:textSize="22sp"
+            android:textColor="@color/velora_ink"
+            android:fontFamily="@font/velora_inter_bold"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:background="@drawable/velora_v2_card">
+
+            <Button
+                android:id="@+id/btnUygulamaRehberi"
+                android:text="Uygulama rehberi"
+                style="@style/Widget.Velora.V2.Row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                app:icon="@drawable/velora_ic_assistant"
+                app:iconGravity="start"
+                app:iconPadding="10dp"
+                app:iconSize="20dp"
+                android:drawableEnd="@drawable/velora_v2_chevron"
+                android:drawablePadding="12dp" />
+
+        </LinearLayout>
+
         <Button
             android:id="@+id/btnCikis"
             style="@style/Widget.Velora.Button.Outline"

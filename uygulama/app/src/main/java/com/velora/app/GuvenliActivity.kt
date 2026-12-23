@@ -22,6 +22,9 @@ abstract class GuvenliActivity : AppCompatActivity() {
 
     private var veloraAiIkonu: android.widget.ImageButton? = null
 
+    internal fun rehberAiHedefi(): android.view.View? =
+        veloraAiIkonu
+
     private fun veloraAiGoster() {
         if (this is VeloraSohbetActivity ||
             !OturumYoneticisi.oturumVarMi() ||

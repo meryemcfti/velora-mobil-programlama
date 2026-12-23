@@ -45,6 +45,16 @@ class ProfilActivity : GuvenliActivity() {
                 startActivity(Intent(this, UyelikActivity::class.java))
             }
 
+        findViewById<Button>(R.id.btnUygulamaRehberi)
+            .setOnClickListener {
+                val intent = Intent(this, MainActivity::class.java)
+                intent.putExtra("rehberi_ac", true)
+                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                startActivity(intent)
+                finish()
+            }
+
         findViewById<Button>(R.id.btnCikis).setOnClickListener {
             com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle("Çıkış yap")

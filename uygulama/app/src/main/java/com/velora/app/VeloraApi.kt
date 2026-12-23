@@ -228,7 +228,8 @@ object VeloraApi {
 
         OturumYoneticisi.oturumAc(
             sonuc.getString("access_token"),
-            sonuc.getString("ad")
+            sonuc.getString("ad"),
+            sonuc.getInt("kullanici_id")
         )
 
         return sonuc

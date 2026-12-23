@@ -18,6 +18,38 @@ class MainActivity : GuvenliActivity() {
     private var haftaIstek = 0
 
     private var miniSohbetAcik = false
+    private var rehberAcik = false
+    private var rehber: VeloraRehber? = null
+
+    private fun rehberiAc(zorunlu: Boolean = false) {
+        if (!anaEkranAktif || rehberAcik ||
+            isFinishing || isDestroyed ||
+            !OturumYoneticisi.oturumVarMi() ||
+            OturumYoneticisi.kullaniciId <= 0) return
+
+        if (!zorunlu &&
+            (OturumYoneticisi.rehberBuOturumdaGosterildi ||
+                !VeloraRehberTercihi.gosterilmeli(this))) return
+
+        rehberAcik = true
+        OturumYoneticisi.rehberBuOturumdaGosterildi = true
+
+        oneriler.durdur()
+        miniSohbet.kapat()
+
+        rehber = VeloraRehber(this) {
+            rehberAcik = false
+            rehber = null
+
+            if (anaEkranAktif && !isFinishing &&
+                !isDestroyed &&
+                OturumYoneticisi.oturumVarMi()) {
+                oneriler.baslat()
+            }
+        }
+
+        rehber?.ac()
+    }
     private val miniSohbet by lazy {
         VeloraMiniSohbet(this)
     }
@@ -28,7 +60,7 @@ class MainActivity : GuvenliActivity() {
     }
 
     fun miniSohbetAc(konu: String = "") {
-        if (!anaEkranAktif || miniSohbetAcik ||
+        if (!anaEkranAktif || miniSohbetAcik || rehberAcik ||
             !OturumYoneticisi.oturumVarMi()) return
 
         miniSohbetAcik = true
@@ -36,7 +68,7 @@ class MainActivity : GuvenliActivity() {
 
         miniSohbet.ac(konu) {
             miniSohbetAcik = false
-            if (anaEkranAktif && !isFinishing &&
+            if (anaEkranAktif && !rehberAcik && !isFinishing &&
                 !isDestroyed) {
                 oneriler.baslat()
             }
@@ -147,9 +179,24 @@ class MainActivity : GuvenliActivity() {
         anaEkranAktif = true
         bakimTakviminiYukle()
 
-        if (!miniSohbetAcik &&
-            OturumYoneticisi.oturumVarMi()) {
-            oneriler.baslat()
+        findViewById<android.view.View>(R.id.main).post {
+            if (!anaEkranAktif || isFinishing ||
+                isDestroyed) return@post
+
+            val manuel = intent.getBooleanExtra(
+                "rehberi_ac", false
+            )
+
+            if (manuel) {
+                intent.removeExtra("rehberi_ac")
+            }
+
+            rehberiAc(manuel)
+
+            if (!rehberAcik && !miniSohbetAcik &&
+                OturumYoneticisi.oturumVarMi()) {
+                oneriler.baslat()
+            }
         }
     }
 
@@ -157,13 +204,29 @@ class MainActivity : GuvenliActivity() {
         anaEkranAktif = false
         oneriler.durdur()
         miniSohbet.kapat()
+        rehber?.kapat()
         super.onPause()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
+    @Deprecated("Android geri tusu uyumlulugu")
+    override fun onBackPressed() {
+        if (rehberAcik) {
+            rehber?.kapat(true)
+            return
+        }
+        super.onBackPressed()
     }
 
     override fun onDestroy() {
         anaEkranAktif = false
         oneriler.durdur()
         miniSohbet.kapat()
+        rehber?.kapat()
         super.onDestroy()
     }
 

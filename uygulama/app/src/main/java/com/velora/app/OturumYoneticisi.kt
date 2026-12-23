@@ -6,11 +6,22 @@ object OturumYoneticisi {
     private var token: String? = null
 
     @Volatile
+    var rehberBuOturumdaGosterildi = false
+        internal set
+
+    @Volatile
+    var kullaniciId: Int = 0
+        private set
+
+    @Volatile
     var kullaniciAdi: String = ""
         private set
 
     @Synchronized
-    fun oturumAc(yeniToken: String, ad: String) {
+    fun oturumAc(yeniToken: String, ad: String, id: Int) {
+        require(id > 0) { "Gecersiz kullanici kimligi" }
+        kullaniciId = id
+        rehberBuOturumdaGosterildi = false
         kullaniciAdi = ad
         token = yeniToken
     }
@@ -23,6 +34,8 @@ object OturumYoneticisi {
     fun oturumKapat() {
         token = null
         kullaniciAdi = ""
+        kullaniciId = 0
+        rehberBuOturumdaGosterildi = false
     }
 
     @Synchronized
