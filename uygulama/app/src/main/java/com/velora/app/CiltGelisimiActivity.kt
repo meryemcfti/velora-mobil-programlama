@@ -72,8 +72,16 @@ class CiltGelisimiActivity : GuvenliActivity() {
         compareCard.addView(raporMetin("Daha eski ve daha yeni bir kayıt seç.", muted = true))
         compareCard.addView(raporMetin("Önce", 14f, true))
         first = picker(compareCard)
+        compareCard.addView(veloraKartButonu(this).apply {
+            text = "Önceki analizi adlandır"
+            setOnClickListener { analizAdiniDuzenle(first) }
+        })
         compareCard.addView(raporMetin("Sonra", 14f, true))
         last = picker(compareCard)
+        compareCard.addView(veloraKartButonu(this).apply {
+            text = "Sonraki analizi adlandır"
+            setOnClickListener { analizAdiniDuzenle(last) }
+        })
         compareButton = veloraKartButonu(this).apply {
             text = "Değişimi gör"; veloraAnaEylem(); isEnabled = false
             setOnClickListener { compare() }
@@ -131,6 +139,119 @@ class CiltGelisimiActivity : GuvenliActivity() {
             setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         }
     }
+
+    private fun analizAdiAnahtari(r: JSONObject): String =
+        "${OturumYoneticisi.kullaniciId}_${r.optInt("id")}"
+
+    private fun analizAdi(r: JSONObject): String =
+        getSharedPreferences("velora_analiz_adlari", Context.MODE_PRIVATE)
+            .getString(analizAdiAnahtari(r), null)
+            ?.takeIf { it.isNotBlank() }
+            ?: "Analiz #${r.optInt("id")}"
+
+    private fun analizSecenekleri(spinner: Spinner) {
+        spinner.adapter = object : ArrayAdapter<JSONObject>(
+            this, android.R.layout.simple_spinner_item, records
+        ) {
+            private fun satir(position: Int): View {
+                val kayit = getItem(position)
+                    ?: return TextView(this@CiltGelisimiActivity)
+
+                return LinearLayout(this@CiltGelisimiActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(veloraDp(4), veloraDp(3), veloraDp(4), veloraDp(3))
+                    addView(raporMetin(analizAdi(kayit), 15f, true).apply {
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    })
+                    addView(raporMetin(
+                        raporTarih(raporKayitAn(kayit), "dd.MM.yyyy HH:mm"),
+                        12f, muted = true
+                    ))
+                }
+            }
+
+            override fun getView(
+                position: Int, convertView: View?,
+                parent: android.view.ViewGroup
+            ): View = satir(position)
+
+            override fun getDropDownView(
+                position: Int, convertView: View?,
+                parent: android.view.ViewGroup
+            ): View = satir(position)
+        }
+    }
+
+    private fun analizAdiniDuzenle(spinner: Spinner) {
+        if (busy || !loaded || veloraYukleniyor) return
+        val kayit = records.getOrNull(spinner.selectedItemPosition) ?: return
+        val kullanici = OturumYoneticisi.kullaniciId
+        if (kullanici <= 0 || kayit.optInt("id") <= 0) return
+
+        val anahtar = analizAdiAnahtari(kayit)
+        val tercihler = getSharedPreferences(
+            "velora_analiz_adlari", Context.MODE_PRIVATE
+        )
+
+        val giris = EditText(this).apply {
+            hint = "Örn. Bakım öncesi"
+            setSingleLine(true)
+            filters = arrayOf(android.text.InputFilter.LengthFilter(40))
+            setText(analizAdi(kayit))
+            selectAll()
+        }
+
+        val alan = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(veloraDp(24), veloraDp(8), veloraDp(24), 0)
+            addView(giris)
+        }
+
+        fun kaydet(ad: String) {
+            if (isFinishing || isDestroyed ||
+                kullanici != OturumYoneticisi.kullaniciId ||
+                !OturumYoneticisi.oturumVarMi()) return
+
+            val editor = tercihler.edit()
+            if (ad.isBlank()) editor.remove(anahtar)
+            else editor.putString(anahtar, ad.trim())
+            editor.apply()
+
+            val once = first.selectedItemPosition
+            val sonra = last.selectedItemPosition
+
+            analizSecenekleri(first)
+            analizSecenekleri(last)
+
+            if (once >= 0) first.setSelection(once)
+            if (sonra >= 0) last.setSelection(sonra)
+
+            showDay()
+
+            if (comparison.childCount > 0) {
+                comparison.removeAllViews()
+                comparison.addView(raporMetin(
+                    "Analiz adı güncellendi. Karşılaştırmayı yenileyebilirsin.",
+                    muted = true
+                ))
+            }
+        }
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Analiz adını düzenle")
+            .setView(alan)
+            .setPositiveButton("Kaydet") { _, _ ->
+                kaydet(giris.text.toString())
+            }
+            .setNeutralButton("Varsayılana dön") { _, _ ->
+                kaydet("")
+            }
+            .setNegativeButton("İptal", null)
+            .show()
+    }
+
     private fun metricKeys(): List<String> {
         val b = raporBolge.keys.elementAtOrNull(region.selectedItemPosition) ?: "alin"
         if (b.endsWith("goz_alti")) return listOf("morluk_gorunumu", "golgelenme_gorunumu")
@@ -162,9 +283,8 @@ class CiltGelisimiActivity : GuvenliActivity() {
                     records = data
                     loaded = true
                     status.text = "${data.size} kayıt • Takvim son 50 kayıtla sınırlı"
-                    val labels = data.map { raporTarih(raporKayitAn(it), "dd.MM.yyyy HH:mm") + " · #" + it.optInt("id") }
-                    adapter(first, labels)
-                    adapter(last, labels)
+                    analizSecenekleri(first)
+                    analizSecenekleri(last)
                     if (data.size >= 2) { first.setSelection(data.lastIndex); last.setSelection(0) }
                     week.veriAta(data, selectedDay) { day -> selectedDay = day; showDay() }
                     showDay()
@@ -204,7 +324,9 @@ class CiltGelisimiActivity : GuvenliActivity() {
         for (r in todays) {
             val count = raporGorunum(r.optJSONObject("gorunum")).count { (_, ms) -> ms.any { it.second != "Ölçüm yok" } }
             c.addView(veloraKartButonu(this).apply {
-                text = raporTarih(raporKayitAn(r),"HH:mm") + "  •  $count/7 bölge  ›"
+                text = analizAdi(r) + "\n" +
+                    raporTarih(raporKayitAn(r),"HH:mm") +
+                    "  •  $count/7 bölge  ›"
                 setOnClickListener { raporDetay(r,true) }
             })
         }
@@ -273,6 +395,7 @@ class CiltGelisimiActivity : GuvenliActivity() {
             val observations = json.optJSONArray("olcumler").nesneler().filter { it.optDouble("fark").isFinite() && it.optDouble("once").isFinite() && it.optDouble("sonra").isFinite() }
             val c = raporKart(comparison)
             raporBaslik(c,"Değişimin özeti",28f)
+            c.addView(raporMetin(analizAdi(a) + "  →  " + analizAdi(b), 16f, true))
             c.addView(raporMetin(raporTarih(raporKayitAn(a),"dd.MM HH:mm") + "  →  " + raporTarih(raporKayitAn(b),"dd.MM HH:mm"), muted = true))
             if (observations.isEmpty()) {
                 c.addView(raporMetin("Karşılaştırılabilir ölçüm bulunamadı."))

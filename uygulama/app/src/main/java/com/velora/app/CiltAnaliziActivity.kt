@@ -189,6 +189,7 @@ class CiltAnaliziActivity : GuvenliActivity() {
         txt.text = "Cilt analizin hazır."
         raporCilt(alan, sonuc, true)
         alan.visibility = View.VISIBLE
+        VeloraPremiumTeklif.kontrolEt(this, 2500L)
         val kayitId = sonuc.optInt("kayit_id", 0)
         if (kayitId > 0) {
             txt.text = "Cilt analizin hazır. Sonucun güvenle kaydedildi."

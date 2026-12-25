@@ -82,7 +82,11 @@ object VeloraOcrDogrulama {
             )
         }
 
-        if (gemini || baslik) {
+        val okunabilirMetin =
+            metin.trim().length >= 3 &&
+            metin.count { it.isLetter() } >= 3
+
+        if (gemini || baslik || okunabilirMetin) {
             return karar(
                 Durum.SUPHELI,
                 "Okunan içerikler INCI sözlüğüyle doğrulanamadı. Ürün ambalajıyla karşılaştırın."

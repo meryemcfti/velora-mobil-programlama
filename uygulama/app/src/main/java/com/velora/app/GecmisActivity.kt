@@ -10,6 +10,7 @@ import org.json.JSONObject
 class GecmisActivity : GuvenliActivity() {
 
     private var veloraCiltSecili = true
+    private var sonVeriler: JSONArray? = null
 
     private lateinit var liste: LinearLayout
     private lateinit var durum: TextView
@@ -58,9 +59,18 @@ class GecmisActivity : GuvenliActivity() {
         gecmisiYukle(true)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::ciltButon.isInitialized && ciltButon.isEnabled &&
+            OturumYoneticisi.oturumVarMi()) {
+            sonVeriler?.let { listeyiGoster(it, veloraCiltSecili) }
+        }
+    }
+
     private fun gecmisiYukle(cilt: Boolean) {
         if (!ciltButon.isEnabled) return
         veloraCiltSecili = cilt
+        sonVeriler = null
 
         ciltButon.isEnabled = false
         kozmetikButon.isEnabled = false
@@ -117,6 +127,8 @@ class GecmisActivity : GuvenliActivity() {
     ) {
         liste.removeAllViews()
 
+        sonVeriler = veriler
+
         if (veriler.length() == 0) {
             liste.addView(TextView(this).apply {
                 text = "Henüz kayıtlı analiziniz bulunmuyor."
@@ -136,8 +148,19 @@ class GecmisActivity : GuvenliActivity() {
 
             val kart = android.widget.LinearLayout(this).apply { veloraKartDuzeni() }
             liste.addView(kart)
-            raporBaslik(kart, baslik, 25f)
+            val isimGorunumu = raporBaslik(
+                kart, analizAdi(kayit, cilt), 25f
+            )
             kart.addView(raporMetin(tarih, 14f, muted = true))
+
+            kart.addView(veloraKartButonu(this).apply {
+                text = "✎ Adı düzenle"
+                setOnClickListener {
+                    analizAdiniDuzenle(kayit, cilt) {
+                        isimGorunumu.text = analizAdi(kayit, cilt)
+                    }
+                }
+            })
             if (cilt) {
                 val count = raporGorunum(kayit.optJSONObject("gorunum")).count { (_, ms) -> ms.any { it.second != "Ölçüm yok" } }
                 kart.addView(raporMetin("$count / 7 bölge ölçüldü", 14f, true))
@@ -156,6 +179,74 @@ class GecmisActivity : GuvenliActivity() {
         }
     }
 
+
+
+    private fun analizAnahtari(kayit: JSONObject, cilt: Boolean): String {
+        val kullanici = OturumYoneticisi.kullaniciId
+        val id = kayit.optInt("id")
+        return if (cilt) "${kullanici}_${id}"
+        else "${kullanici}_kozmetik_${id}"
+    }
+
+    private fun analizAdi(kayit: JSONObject, cilt: Boolean): String {
+        val varsayilan = if (cilt) "Analiz" else "Kozmetik analizi"
+        return getSharedPreferences(
+            "velora_analiz_adlari", MODE_PRIVATE
+        ).getString(analizAnahtari(kayit, cilt), null)
+            ?.takeIf { it.isNotBlank() }
+            ?: "$varsayilan #${kayit.optInt("id")}"
+    }
+
+    private fun analizAdiniDuzenle(
+        kayit: JSONObject, cilt: Boolean, guncelle: () -> Unit
+    ) {
+        val kullanici = OturumYoneticisi.kullaniciId
+        if (kullanici <= 0 || kayit.optInt("id") <= 0) return
+
+        val anahtar = analizAnahtari(kayit, cilt)
+        val tercihler = getSharedPreferences(
+            "velora_analiz_adlari", MODE_PRIVATE
+        )
+
+        val giris = EditText(this).apply {
+            hint = "Analizine bir isim ver"
+            setSingleLine(true)
+            filters = arrayOf(android.text.InputFilter.LengthFilter(40))
+            setText(analizAdi(kayit, cilt))
+            selectAll()
+        }
+
+        val alan = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val p = (24 * resources.displayMetrics.density).toInt()
+            setPadding(p, p / 2, p, 0)
+            addView(giris)
+        }
+
+        fun kaydet(ad: String) {
+            if (isFinishing || isDestroyed ||
+                kullanici != OturumYoneticisi.kullaniciId ||
+                !OturumYoneticisi.oturumVarMi()) return
+
+            val editor = tercihler.edit()
+            if (ad.isBlank()) editor.remove(anahtar)
+            else editor.putString(anahtar, ad.trim())
+            editor.apply()
+            guncelle()
+        }
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Analiz adını düzenle")
+            .setView(alan)
+            .setPositiveButton("Kaydet") { _, _ ->
+                kaydet(giris.text.toString())
+            }
+            .setNeutralButton("Varsayılana dön") { _, _ ->
+                kaydet("")
+            }
+            .setNegativeButton("İptal", null)
+            .show()
+    }
 
     private fun detayGoster(kayit: JSONObject, cilt: Boolean) {
         raporDetay(kayit, cilt)

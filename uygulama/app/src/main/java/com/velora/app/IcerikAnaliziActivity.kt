@@ -911,7 +911,9 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                     mevcutIcerikler().joinToString(", ")
                 )
             }
-            .setPositiveButton("Tamam", null)
+            .setPositiveButton("Tamam") { _, _ ->
+                VeloraPremiumTeklif.kontrolEt(this, 300L)
+            }
             .show()
     }
 
@@ -1141,7 +1143,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
                 "Kişisel bilgi veya yüz içeren fotoğrafları göndermeyin. " +
                 "Velora INCI AI kendi yerel modelimizle OCR hatalarını düzeltir. Harici servise fotoğraf göndermez."
             )
-            .setPositiveButton("Gemini ile oku") { _, _ ->
+            .setPositiveButton("Velora Akıllı OCR") { _, _ ->
                 ocrBaslat(true)
             }
             .setNeutralButton("Velora INCI AI") { _, _ ->
@@ -1224,7 +1226,7 @@ class IcerikAnaliziActivity : GuvenliActivity() {
 
                             txtDurum.text =
                                 if (sonuc.optBoolean("ai_kullanildi")) {
-                                    "Velora AI • Gemini destekli okuma\n\n" +
+                                    "Velora Akıllı OCR • Gemini destekli okuma\n\n" +
                                     sonuc.optString("marka", "") + " " +
                                     sonuc.optString("urun_adi", "") +
                                     "\n\n$uyari\n\n$bolgeUyarisi"

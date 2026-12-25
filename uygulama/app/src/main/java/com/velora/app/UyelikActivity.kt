@@ -10,7 +10,10 @@ import org.json.JSONObject
 
 class UyelikActivity : GuvenliActivity() {
 
+    private var ilkPlan: String? = null
     private var premiumAktif = false
+    private var aylikTutar = ""
+    private var yillikTutar = ""
     private var hazir = false
     private var yukleniyor = false
 
@@ -32,6 +35,7 @@ class UyelikActivity : GuvenliActivity() {
         }
 
         setContentView(R.layout.activity_uyelik)
+        ilkPlan = intent.getStringExtra("premium_plan")
 
         veloraYenileme(
             { yukleniyor },
@@ -63,8 +67,7 @@ class UyelikActivity : GuvenliActivity() {
     }
 
     private fun butonlariGuncelle() {
-        btnOdeme.visibility =
-            if (premiumAktif) View.GONE else View.VISIBLE
+        btnOdeme.visibility = View.GONE
 
         btnIptal.visibility =
             if (premiumAktif) View.VISIBLE else View.GONE
@@ -101,13 +104,34 @@ class UyelikActivity : GuvenliActivity() {
             "Eklenebilecek ürün: $kalan"
         }
 
-        val tutar = veri.optString("demo_tutar")
-            .replace('.', ',')
-        val gun = veri.optInt("premium_gun")
+        val paketler = veri.optJSONObject("premium_paketler")
+        aylikTutar = paketler?.optJSONObject("aylik")
+            ?.optString("tutar").orEmpty().replace('.', ',')
+        yillikTutar = paketler?.optJSONObject("yillik")
+            ?.optString("tutar").orEmpty().replace('.', ',')
 
-        demoBilgi.text =
-            "$gun günlük Premium — $tutar TL (temsili)\n" +
-            "Bu bir demo ödeme sistemidir. Gerçek ücret alınmaz."
+
+        val kartAlani = findViewById<android.widget.LinearLayout>(
+            R.id.uyelikPaketKartlari
+        )
+        kartAlani.removeAllViews()
+
+        kartAlani.addView(
+            VeloraPaketKartlari.olustur(
+                this, aylikTutar, yillikTutar,
+                premiumAktif = premiumAktif,
+                secim = { plan ->
+                    if (hazir && !yukleniyor && !premiumAktif &&
+                        plan != "free") {
+                        demoOdemeSecenekleri(plan)
+                    }
+                }
+            )
+        )
+
+        demoBilgi.text = if (premiumAktif)
+            "Premium üyeliğini buradan yönetebilirsin."
+        else "Sana uygun üyelik paketini yukarıdan seç."
 
         hazir = true
         butonlariGuncelle()
@@ -157,11 +181,41 @@ class UyelikActivity : GuvenliActivity() {
             {
                 goster(it)
                 durum.text = ""
+                val secilen = ilkPlan
+                ilkPlan = null
+                if (!premiumAktif &&
+                    aylikTutar.isNotBlank() &&
+                    yillikTutar.isNotBlank() &&
+                    secilen in listOf("aylik", "yillik")) {
+                    demoOdemeSecenekleri(secilen!!)
+                }
             }
         )
     }
 
     private fun odemeSecenekleri() {
+        if (aylikTutar.isBlank() || yillikTutar.isBlank()) {
+            durum.text = "Paket bilgileri alınamadı. Tekrar deneyin."
+            return
+        }
+
+        val paketler = arrayOf(
+            "Aylık Premium — $aylikTutar TL / 30 gün",
+            "Yıllık Premium — $yillikTutar TL / 365 gün"
+        )
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Premium paketini seç")
+            .setItems(paketler) { _, sira ->
+                demoOdemeSecenekleri(
+                    if (sira == 0) "aylik" else "yillik"
+                )
+            }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
+
+    private fun demoOdemeSecenekleri(plan: String) {
         val secenekler = arrayOf(
             "Başarılı ödeme simülasyonu",
             "Başarısız ödeme simülasyonu"
@@ -174,7 +228,7 @@ class UyelikActivity : GuvenliActivity() {
                     if (sira == 0) "basarili" else "basarisiz"
 
                 islem(
-                    { VeloraApi.demoOdeme(secim) },
+                    { VeloraApi.demoOdeme(secim, plan) },
                     { veri ->
                         veri.optJSONObject("uyelik")
                             ?.let { goster(it) }

@@ -610,11 +610,16 @@ object VeloraApi {
     fun uyelikGetir(): JSONObject =
         jsonIstegi("/uyelik", "GET")
 
-    fun demoOdeme(sonuc: String): JSONObject =
+    fun demoOdeme(
+        sonuc: String,
+        plan: String = "aylik"
+    ): JSONObject =
         jsonIstegi(
             "/uyelik/demo-odeme",
             "POST",
-            JSONObject().put("sonuc", sonuc)
+            JSONObject()
+                .put("sonuc", sonuc)
+                .put("plan", plan)
         )
 
     fun premiumIptal(): JSONObject =
